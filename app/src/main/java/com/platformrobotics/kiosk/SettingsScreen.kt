@@ -111,7 +111,7 @@ fun SettingsScreen(
                     FilledTonalButton(onClick = { browsing = true }, modifier = Modifier.height(64.dp)) {
                         Text("Change folder", fontSize = 20.sp)
                     }
-                    FilledTonalButton(onClick = { vm.rescan() }, modifier = Modifier.height(64.dp)) {
+                    FilledTonalButton(onClick = { vm.rescan(retryFailed = true) }, modifier = Modifier.height(64.dp)) {
                         Text("Rescan now", fontSize = 20.sp)
                     }
                     if (!library.hasPermission) {

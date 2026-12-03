@@ -16,6 +16,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.File
 
 enum class Screen { FEED, PIN, SETTINGS }
 
@@ -51,7 +52,9 @@ class KioskViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Serialises settings writes and folder scans so a scan always sees the latest settings. */
     private val mutex = Mutex()
-    private val badPaths = LinkedHashSet<String>()
+
+    /** Files that failed to play: path to the size and date they had when they failed. */
+    private val badFiles = HashMap<String, String>()
     private var generation = 0
     private var currentPath: String? = null
 
@@ -59,11 +62,14 @@ class KioskViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { mutex.withLock { repo.update(transform) } }
     }
 
-    /** Rescans the media folder. Files that failed earlier get another chance. */
-    fun rescan() {
+    /**
+     * Rescans the media folder. A file that failed to play stays skipped until
+     * it changes on disk, unless [retryFailed] is set ("Rescan now").
+     */
+    fun rescan(retryFailed: Boolean = false) {
         viewModelScope.launch {
             mutex.withLock {
-                badPaths.clear()
+                if (retryFailed) badFiles.clear()
                 rebuild()
             }
         }
@@ -73,7 +79,6 @@ class KioskViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             mutex.withLock {
                 repo.update { it.copy(mediaFolder = path) }
-                badPaths.clear()
                 rebuild()
             }
         }
@@ -84,7 +89,7 @@ class KioskViewModel(app: Application) : AndroidViewModel(app) {
         Log.w(TAG, "Skipping unplayable file ($reason): $path")
         viewModelScope.launch {
             mutex.withLock {
-                badPaths.add(path)
+                badFiles[path] = withContext(Dispatchers.IO) { signature(File(path)) }
                 if (currentPath == path) currentPath = fallbackPath
                 rebuild()
             }
@@ -99,7 +104,12 @@ class KioskViewModel(app: Application) : AndroidViewModel(app) {
         val s = repo.flow.first()
         val hasPermission = StorageAccess.has(getApplication<Application>())
         val result = withContext(Dispatchers.IO) { MediaScanner.scan(s.mediaFolder) }
-        val playable = result.files.filter { it.path !in badPaths }
+        val playable = withContext(Dispatchers.IO) {
+            result.files.filter { f ->
+                val failedAs = badFiles[f.path]
+                failedAs == null || failedAs != signature(f)
+            }
+        }
         val old = library.value.playlist
         val playlist = if (old != null && old.shuffle == s.shuffle && old.samePathsAs(playable)) {
             old
@@ -117,6 +127,8 @@ class KioskViewModel(app: Application) : AndroidViewModel(app) {
             unplayable = result.files.size - playable.size,
         )
     }
+
+    private fun signature(f: File): String = "${f.length()}:${f.lastModified()}"
 
     // --- Screens -----------------------------------------------------------
 

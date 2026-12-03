@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -14,15 +15,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -53,42 +56,49 @@ fun KioskApp(
     }
 
     MaterialTheme(colorScheme = darkColorScheme()) {
-        Box(Modifier.fillMaxSize().background(Color.Black)) {
+        BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
             val playlist = library.playlist
             if (playlist != null && playlist.size > 0) {
-                key(playlist.generation) {
-                    FeedScreen(
-                        playlist = playlist,
-                        settings = settings,
-                        players = players,
-                        active = foreground && screen == Screen.FEED,
-                        foreground = foreground,
-                        hasAudioFocus = hasAudioFocus,
-                        playerGain = playerGain,
-                        touch = touch,
-                        onCurrentVideo = vm::onCurrentVideo,
-                        onBadFile = vm::onBadFile,
-                    )
-                }
+                FeedScreen(
+                    playlist = playlist,
+                    settings = settings,
+                    players = players,
+                    active = foreground && screen == Screen.FEED,
+                    foreground = foreground,
+                    hasAudioFocus = hasAudioFocus,
+                    playerGain = playerGain,
+                    touch = touch,
+                    onCurrentVideo = vm::onCurrentVideo,
+                    onBadFile = vm::onBadFile,
+                )
             } else if (library.scanned) {
                 LaunchedEffect(Unit) { players.release() }
-                EmptyState(library = library, onGrant = actions.requestStorageAccess)
             }
 
-            when (screen) {
-                Screen.PIN -> PinPad(
-                    title = "Enter staff PIN",
-                    timeoutSeconds = 15,
-                    onSubmit = vm::submitPin,
-                    onCancel = vm::cancelPin,
-                )
-                Screen.SETTINGS -> SettingsScreen(
-                    vm = vm,
-                    settings = settings,
-                    library = library,
-                    actions = actions,
-                )
-                Screen.FEED -> Unit
+            // Staff screens are laid out as if the short side of the window were
+            // 720 dp, so text and buttons are the same comfortable physical size
+            // whatever pixel density the panel's firmware reports.
+            val shortSidePx = minOf(constraints.maxWidth, constraints.maxHeight)
+            val staffDensity = Density(density = (shortSidePx / 720f).coerceIn(0.5f, 6f), fontScale = 1f)
+            CompositionLocalProvider(LocalDensity provides staffDensity) {
+                if (library.scanned && (playlist == null || playlist.size == 0)) {
+                    EmptyState(library = library, onGrant = actions.requestStorageAccess)
+                }
+                when (screen) {
+                    Screen.PIN -> PinPad(
+                        title = "Enter staff PIN",
+                        timeoutSeconds = 15,
+                        onSubmit = vm::submitPin,
+                        onCancel = vm::cancelPin,
+                    )
+                    Screen.SETTINGS -> SettingsScreen(
+                        vm = vm,
+                        settings = settings,
+                        library = library,
+                        actions = actions,
+                    )
+                    Screen.FEED -> Unit
+                }
             }
         }
     }

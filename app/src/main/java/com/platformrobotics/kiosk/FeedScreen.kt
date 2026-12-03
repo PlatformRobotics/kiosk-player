@@ -58,7 +58,11 @@ fun FeedScreen(
     onCurrentVideo: (String) -> Unit,
     onBadFile: (path: String, reason: String, fallbackPath: String?) -> Unit,
 ) {
-    val pagerState = rememberPagerState(initialPage = playlist.startPage) { playlist.pageCount }
+    // A rebuilt playlist (new generation) gets a fresh pager. Everything else
+    // here, attract mode included, carries on across a rebuild.
+    val pagerState = key(playlist.generation) {
+        rememberPagerState(initialPage = playlist.startPage) { playlist.pageCount }
+    }
     val scope = rememberCoroutineScope()
 
     var userPaused by remember { mutableStateOf(false) }
@@ -68,7 +72,7 @@ fun FeedScreen(
 
     val currentPage = pagerState.currentPage
     // True while the page above (the previous video) is partly on screen.
-    val towardPrev by remember { derivedStateOf { pagerState.currentPageOffsetFraction < -0.02f } }
+    val towardPrev by remember(pagerState) { derivedStateOf { pagerState.currentPageOffsetFraction < -0.02f } }
 
     fun idOf(page: Int): Long = (playlist.generation.toLong() shl 32) or page.toLong()
 
@@ -81,7 +85,7 @@ fun FeedScreen(
 
     // Keep one player on the current page and the other on whichever
     // neighbour is (or is about to be) on screen.
-    LaunchedEffect(currentPage, towardPrev, foreground) {
+    LaunchedEffect(playlist.generation, currentPage, towardPrev, foreground) {
         if (!foreground) return@LaunchedEffect
         val sparePage = (if (towardPrev) currentPage - 1 else currentPage + 1)
             .coerceIn(0, playlist.pageCount - 1)
@@ -110,7 +114,7 @@ fun FeedScreen(
     }
 
     // Attract mode: cut long videos short when "Max seconds per video" is set.
-    LaunchedEffect(attract, pagerState.settledPage, settings.maxSeconds, active) {
+    LaunchedEffect(attract, playlist.generation, pagerState.settledPage, settings.maxSeconds, active) {
         if (attract && active && settings.maxSeconds > 0) {
             delay(settings.maxSeconds * 1000L)
             scope.launch { advance() }
@@ -119,7 +123,7 @@ fun FeedScreen(
 
     val attractNow by rememberUpdatedState(attract)
     val onBadFileNow by rememberUpdatedState(onBadFile)
-    DisposableEffect(players, playlist) {
+    DisposableEffect(players, playlist, pagerState) {
         players.onEnded = { id ->
             if (id == idOf(pagerState.currentPage)) {
                 if (attractNow) {
@@ -145,34 +149,36 @@ fun FeedScreen(
 
     // The pager has a finite (very large) number of pages. If a marathon
     // session ever drifts far from the middle, jump back to the middle.
-    LaunchedEffect(pagerState.settledPage) {
+    LaunchedEffect(playlist.generation, pagerState.settledPage) {
         if (abs(pagerState.settledPage - playlist.startPage) > playlist.pageCount / 4) {
             pagerState.scrollToPage(playlist.startPage)
         }
     }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
-        VerticalPager(
-            state = pagerState,
-            modifier = Modifier.fillMaxSize(),
-            beyondViewportPageCount = 1,
-            userScrollEnabled = active,
-            key = { it },
-        ) { page ->
-            VideoPage(
-                pageId = idOf(page),
-                path = playlist.fileAt(page).path,
-                players = players,
-                fill = settings.fill,
-                onTap = {
-                    if (active && page == pagerState.currentPage) {
-                        val nowPaused = !userPaused
-                        userPaused = nowPaused
-                        flashShowsPause = nowPaused
-                        flashCount++
-                    }
-                },
-            )
+        key(playlist.generation) {
+            VerticalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize(),
+                beyondViewportPageCount = 1,
+                userScrollEnabled = active,
+                key = { it },
+            ) { page ->
+                VideoPage(
+                    pageId = idOf(page),
+                    path = playlist.fileAt(page).path,
+                    players = players,
+                    fill = settings.fill,
+                    onTap = {
+                        if (active && page == pagerState.currentPage) {
+                            val nowPaused = !userPaused
+                            userPaused = nowPaused
+                            flashShowsPause = nowPaused
+                            flashCount++
+                        }
+                    },
+                )
+            }
         }
         PlayPauseFlash(trigger = flashCount, showPause = flashShowsPause)
     }

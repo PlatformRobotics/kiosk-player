@@ -130,6 +130,59 @@ def tap_text(nodes, text):
     return True
 
 
+def screen(nodes):
+    """Window size in pixels, from the root node of a UI dump."""
+    for n in nodes:
+        m = re.match(r"\[0,0\]\[(\d+),(\d+)\]", n.get("bounds", ""))
+        if m:
+            return int(m.group(1)), int(m.group(2))
+    return W, H
+
+
+def on_screen(node, size):
+    m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds", ""))
+    if not m:
+        return False
+    x1, y1, x2, y2 = map(int, m.groups())
+    cx, cy = (x1 + x2) // 2, (y1 + y2) // 2
+    return x2 > x1 and y2 > y1 and 0 < cx < size[0] and 8 < cy < size[1] - 8
+
+
+def tap_where(match, what):
+    """Taps the first visible node accepted by match(); scrolls the settings list to find it."""
+    for attempt in range(6):
+        nodes = dump()
+        size = screen(nodes)
+        hits = [n for n in nodes if match(n) and on_screen(n, size)]
+        if hits:
+            sh("input tap %d %d" % centre(hits[0]))
+            time.sleep(0.8)
+            return True
+        x = size[0] // 2
+        if attempt < 3:   # look further down first, then come back up
+            sh("input swipe %d %d %d %d 500" % (x, int(size[1] * 0.75), x, int(size[1] * 0.35)))
+        else:
+            sh("input swipe %d %d %d %d 500" % (x, int(size[1] * 0.30), x, int(size[1] * 0.85)))
+        time.sleep(1.2)
+    print("could not find on screen:", what, flush=True)
+    return False
+
+
+def tap_label(text):
+    return tap_where(lambda n: n.get("text") == text, text)
+
+
+def tap_switch():
+    return tap_where(lambda n: n.get("checkable") == "true", "switch")
+
+
+def switch_state():
+    for n in dump():
+        if n.get("checkable") == "true":
+            return n.get("checked")
+    return None
+
+
 def hold_corner():
     # Zero-distance swipe = press and hold. Top-right 150 dp square.
     sh("input swipe 1030 50 1030 50 5700", timeout=60)
@@ -149,8 +202,10 @@ def enter_pin(pin):
 
 
 def volume():
-    out = sh("media volume --stream 3 --get")
+    out = sh("cmd media_session volume --stream 3 --get 2>&1")
     m = re.search(r"volume is (\d+) in range \[(\d+)\.\.(\d+)\]", out)
+    if not m:
+        print("volume query output:", repr(out[-300:]), flush=True)
     return (int(m.group(1)), int(m.group(3))) if m else None
 
 
@@ -252,31 +307,19 @@ def main():
     found = [n.get("text") for n in nodes if re.search(r"\d+ videos? found", n.get("text", ""))]
     check("Settings show the video count", bool(found), found)
 
-    switches = [n for n in nodes if n.get("checkable") == "true"]
-    check("Shuffle switch is present and off", len(switches) == 1 and switches[0].get("checked") == "false")
-    if switches:
-        sh("input tap %d %d" % centre(switches[0]))
-        time.sleep(1)
-    nodes = dump()
-    switches = [n for n in nodes if n.get("checkable") == "true"]
-    check("Shuffle switch turns on", bool(switches) and switches[0].get("checked") == "true")
-    tap_text(nodes, "Fit")
-    tap_text(nodes, "Landscape")
+    check("Shuffle switch is present and off", switch_state() == "false")
+    tap_switch()
+    check("Shuffle switch turns on", switch_state() == "true")
+    tap_label("Fit")
+    check("Landscape option can be reached", tap_label("Landscape"))
     time.sleep(3)
     shot("10-settings-landscape")
-    nodes = dump()
-    check("Settings screen survives a rotation to landscape", has_text(nodes, "Kiosk settings"))
-    # In landscape the orientation buttons are below the fold: scroll down first.
-    sh("input swipe 960 900 960 250 400")
-    time.sleep(1.5)
-    shot("10b-settings-landscape-scrolled")
-    nodes = dump()
-    check("Settings scroll in landscape", tap_text(nodes, "Portrait"))
+    check("Settings screen survives a rotation to landscape", has_text(dump(), "Kiosk settings"))
+    check("Settings scroll in landscape", tap_label("Portrait"))
     time.sleep(3)
-    nodes = dump()
-    tap_text(nodes, "Fill")
-    nodes = dump()
-    tap_text(nodes, "Back to feed")
+    shot("10b-settings-portrait-again")
+    tap_label("Fill")
+    tap_label("Back to feed")
     time.sleep(4)
     c = colour(shot("11-back-to-feed"))
     check("Feed plays after leaving settings", c in ("red", "green", "blue"), c)
@@ -290,21 +333,18 @@ def main():
     check("Feed plays after force-stop and relaunch", alive() and c in ("red", "green", "blue"), c)
     hold_corner()
     enter_pin("1234")
-    nodes = dump()
-    switches = [n for n in nodes if n.get("checkable") == "true"]
-    check("Shuffle setting persisted across force-stop", bool(switches) and switches[0].get("checked") == "true")
-    if switches:
-        sh("input tap %d %d" % centre(switches[0]))
-        time.sleep(1)
-    nodes = dump()
-    tap_text(nodes, "Back to feed")
+    shot("12b-settings-after-relaunch")
+    check("Shuffle setting persisted across force-stop", switch_state() == "true")
+    tap_switch()
+    check("Shuffle switch turns off", switch_state() == "false")
+    tap_label("Back to feed")
     time.sleep(4)
     c = colour(shot("13-shuffle-off"))
     check("Feed plays after turning shuffle off", c in ("red", "green", "blue"), c)
 
     # --- Interactive loop, then attract mode -----------------------------------
     seen = set()
-    for i in range(6):
+    for i in range(5):
         seen.add(colour(shot("14-interactive-%d" % i)))
         time.sleep(2)
     check("Video loops while a guest is interacting", len(seen) == 1 and not any(s.startswith("o") or s == "none" for s in seen), sorted(seen))

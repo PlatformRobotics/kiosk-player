@@ -13,6 +13,11 @@
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="29" />
 
+    <!-- The app is fully offline. Media3 asks for this one; take it back out. -->
+    <uses-permission
+        android:name="android.permission.ACCESS_NETWORK_STATE"
+        tools:node="remove" />
+
     <!-- Signage panels often do not declare a touchscreen or report as TV-like. -->
     <uses-feature
         android:name="android.hardware.touchscreen"
