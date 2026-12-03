@@ -360,7 +360,8 @@ def main():
     for _ in range(4):
         nodes = dump()
         size = screen(nodes)
-        if has_text(nodes, "Kiosk settings") or has_text(nodes, "Orientation"):
+        # The list may be scrolled, so accept any of the settings headings.
+        if any(has_text(nodes, t) for t in ("Kiosk settings", "Shuffle", "Volume", "Orientation", "Admin PIN")):
             ok = size[0] > size[1]
             break
         time.sleep(2)
