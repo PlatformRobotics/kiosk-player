@@ -39,7 +39,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
-private class FolderListing(val folders: List<File>, val videoCount: Int)
+private class FolderListing(val folders: List<File>, val mediaCount: Int)
 
 /**
  * In-app folder picker. Starts at the shared storage root, lists folders
@@ -58,7 +58,7 @@ fun FolderBrowser(onPick: (String) -> Unit, onCancel: () -> Unit) {
         val dir = current
         if (dir != null) {
             value = withContext(Dispatchers.IO) {
-                FolderListing(MediaScanner.subfolders(dir), MediaScanner.countVideos(dir))
+                FolderListing(MediaScanner.subfolders(dir), MediaScanner.countMedia(dir))
             }
         }
     }
@@ -90,8 +90,8 @@ fun FolderBrowser(onPick: (String) -> Unit, onCancel: () -> Unit) {
                 val l = listing
                 val info = when {
                     l == null -> "Reading…"
-                    l.videoCount == 1 -> "1 video in this folder"
-                    else -> "${l.videoCount} videos in this folder"
+                    l.mediaCount == 1 -> "1 video or photo in this folder"
+                    else -> "${l.mediaCount} videos and photos in this folder"
                 }
                 Text(info, color = Color(0xFFB8BDC7), fontSize = 18.sp)
             }

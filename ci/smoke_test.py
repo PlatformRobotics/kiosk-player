@@ -18,6 +18,7 @@ import xml.etree.ElementTree as ET
 from PIL import Image
 
 PKG = "com.platformrobotics.kiosk"
+MEDIA = ("red", "green", "blue", "yellow")
 APK = sys.argv[1]
 OUT = sys.argv[2]
 W, H = 1080, 1920
@@ -67,6 +68,8 @@ def colour(img):
         return "none"
     w, h = img.size
     r, g, b = img.getpixel((w // 2, int(h * 0.28)))
+    if r > 150 and g > 150 and b < 110:
+        return "yellow"
     if r > 140 and g < 110 and b < 110:
         return "red"
     if g > 110 and r < 110 and b < 110:
@@ -241,6 +244,15 @@ def make_videos():
     # Sorts between 2.mp4 and 3.mp4 and cannot be played.
     with open("videos/2b.mp4", "wb") as f:
         f.write(os.urandom(200_000))
+    # A photo (larger than the screen, to exercise downscaling) and a corrupt photo.
+    r = run([
+        "ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=yellow:s=3000x4000",
+        "-frames:v", "1", "videos/4.jpg",
+    ])
+    if r.returncode != 0:
+        print(r.stderr.decode(errors="replace"), flush=True)
+    with open("videos/4b.jpg", "wb") as f:
+        f.write(os.urandom(50_000))
 
 
 def main():
@@ -278,13 +290,26 @@ def main():
 
     swipe_up()
     time.sleep(3)
+    c = colour(shot("03b-photo"))
+    check("Photo is shown in the feed (yellow)", c == "yellow", c)
+    time.sleep(5)
+    c = colour(shot("03c-photo-stays"))
+    check("Photo stays up while a guest is interacting", c == "yellow", c)
+
+    # 4b.jpg is corrupt: the feed must wrap straight to the first video.
+    swipe_up()
+    time.sleep(3)
     c = colour(shot("04-wrap-forward"))
-    check("Wraps from the last video to the first (red)", c == "red", c)
+    check("Wraps from the last item to the first, skipping a corrupt photo (red)", c == "red", c)
 
     swipe_down()
     time.sleep(3)
     c = colour(shot("05-wrap-back"))
-    check("Wraps backwards from the first to the last (blue)", c == "blue", c)
+    check("Wraps backwards from the first to the last (yellow)", c == "yellow", c)
+    swipe_down()
+    time.sleep(3)
+    c = colour(shot("05b-back-to-video"))
+    check("Swiping back from a photo to a video plays it (blue)", c == "blue", c)
 
     sh("input tap 540 1300")
     shot("06-paused")
@@ -314,15 +339,15 @@ def main():
     nodes = dump()
     check("Wrong PIN is rejected", not has_text(nodes, "Kiosk settings") and not has_text(nodes, "Enter staff PIN"))
     c = colour(shot("08-after-wrong-pin"))
-    check("Feed is showing after a wrong PIN", c in ("red", "green", "blue"), c)
+    check("Feed is showing after a wrong PIN", c in MEDIA, c)
 
     hold_corner()
     enter_pin("1234")
     nodes = dump()
     shot("09-settings")
     check("Correct PIN opens settings", has_text(nodes, "Kiosk settings"))
-    found = [n.get("text") for n in nodes if re.search(r"\d+ videos? found", n.get("text", ""))]
-    check("Settings show the video count", bool(found), found)
+    found = [n.get("text") for n in nodes if re.search(r"\d+ videos?, \d+ photos? found", n.get("text", ""))]
+    check("Settings show the video and photo count", found == ["4 videos, 2 photos found"], found)
 
     check("Shuffle switch is present and off", switch_state() == "false")
     tap_switch()
@@ -347,7 +372,7 @@ def main():
     tap_label("Back to feed")
     time.sleep(4)
     c = colour(shot("11-back-to-feed"))
-    check("Feed plays after leaving settings", c in ("red", "green", "blue"), c)
+    check("Feed plays after leaving settings", c in MEDIA, c)
 
     # --- Persistence across a force-stop ---------------------------------------
     sh("am force-stop " + PKG)
@@ -355,7 +380,7 @@ def main():
     sh("am start -W -n %s/.MainActivity" % PKG)
     time.sleep(8)
     c = colour(shot("12-relaunch"))
-    check("Feed plays after force-stop and relaunch", alive() and c in ("red", "green", "blue"), c)
+    check("Feed plays after force-stop and relaunch", alive() and c in MEDIA, c)
     hold_corner()
     enter_pin("1234")
     shot("12b-settings-after-relaunch")
@@ -365,7 +390,7 @@ def main():
     tap_label("Back to feed")
     time.sleep(4)
     c = colour(shot("13-shuffle-off"))
-    check("Feed plays after turning shuffle off", c in ("red", "green", "blue"), c)
+    check("Feed plays after turning shuffle off", c in MEDIA, c)
 
     # --- Interactive loop, then attract mode -----------------------------------
     seen = set()
@@ -397,7 +422,7 @@ def main():
     sh("am start -W -n %s/.MainActivity" % PKG)
     time.sleep(5)
     c = colour(shot("17-return-to-foreground"))
-    check("Feed resumes after going to the background and back", alive() and c in ("red", "green", "blue"), c)
+    check("Feed resumes after going to the background and back", alive() and c in MEDIA, c)
 
     # --- Logs ----------------------------------------------------------------
     log = adb("logcat", "-d", "-v", "time").stdout.decode(errors="replace")
@@ -407,7 +432,8 @@ def main():
     with open(os.path.join(OUT, "logcat-app.txt"), "w") as f:
         f.write("\n".join(ours))
     check("No crash in logcat", "FATAL EXCEPTION" not in log)
-    check("Corrupt file was logged as skipped", "Skipping unplayable file" in log and "2b.mp4" in log)
+    check("Corrupt video was logged as skipped", "Skipping unplayable file" in log and "2b.mp4" in log)
+    check("Corrupt photo was logged as skipped", "4b.jpg" in log)
     mem = sh("dumpsys meminfo " + PKG)
     with open(os.path.join(OUT, "meminfo.txt"), "w") as f:
         f.write(mem)

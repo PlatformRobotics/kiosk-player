@@ -81,10 +81,24 @@ class FeedPlayers(context: Context) {
 
     /**
      * Binds the players to the current page and the spare (neighbour) page.
-     * A player already bound to a wanted page is left alone.
+     * A player already bound to a wanted page is left alone. [cur] is null
+     * when the current page is a photo: nothing plays, and only the spare
+     * video (if any) is kept ready.
      */
-    fun assign(cur: Target, spare: Target?) {
+    fun assign(cur: Target?, spare: Target?) {
         startWatchdog()
+        if (cur == null) {
+            val keep = if (spare == null) {
+                null
+            } else {
+                slots.firstOrNull { it.pageId == spare.id }
+                    ?: (slots.firstOrNull { it.pageId == null } ?: slots[0]).also { load(it, spare, isCurrent = false) }
+            }
+            for (s in slots) if (s !== keep) unload(s)
+            currentId = null
+            apply()
+            return
+        }
         val prevId = currentId
 
         var curSlot = slots.firstOrNull { it.pageId == cur.id }

@@ -45,6 +45,8 @@ import kotlin.math.roundToInt
 
 private val Muted = Color(0xFFB8BDC7)
 
+private fun plural(count: Int, noun: String): String = if (count == 1) "1 $noun" else "$count ${noun}s"
+
 @Composable
 fun SettingsScreen(
     vm: KioskViewModel,
@@ -103,8 +105,7 @@ fun SettingsScreen(
                     !library.hasPermission -> "Storage access has not been granted"
                     library.folder != settings.mediaFolder || !library.scanned -> "Scanning…"
                     !library.folderReadable -> "Folder is missing or cannot be read"
-                    library.videoCount == 1 -> "1 video found"
-                    else -> "${library.videoCount} videos found"
+                    else -> plural(library.videoCount, "video") + ", " + plural(library.photoCount, "photo") + " found"
                 }
                 Text(status, color = Muted, fontSize = 18.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -142,6 +143,17 @@ fun SettingsScreen(
                 onChange = { v -> vm.update { it.copy(maxSeconds = v) } },
             )
 
+            NumberSetting(
+                title = "Seconds per photo in attract mode",
+                note = "While a guest is interacting, a photo stays up until it is swiped away.",
+                value = settings.photoSeconds,
+                min = 1,
+                max = 600,
+                step = 1,
+                format = { "$it s" },
+                onChange = { v -> vm.update { it.copy(photoSeconds = v) } },
+            )
+
             SettingCard(title = "Shuffle") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -168,9 +180,9 @@ fun SettingsScreen(
                 onChange = { v -> vm.update { it.copy(volume = v) } },
             )
 
-            SettingCard(title = "Video scaling") {
+            SettingCard(title = "Video and photo scaling") {
                 Text(
-                    "Fill crops the video to cover the screen. Fit shows the whole video with black bars.",
+                    "Fill crops videos and photos to cover the screen. Fit shows all of each one with black bars.",
                     color = Muted,
                     fontSize = 18.sp,
                 )
@@ -281,7 +293,7 @@ private fun SettingCard(title: String, content: @Composable () -> Unit) {
     }
 }
 
-/** A 0..[max] value with a slider for coarse changes and - / + buttons for exact ones. */
+/** A [min]..[max] value with a slider for coarse changes and - / + buttons for exact ones. */
 @Composable
 private fun NumberSetting(
     title: String,
@@ -289,6 +301,7 @@ private fun NumberSetting(
     value: Int,
     max: Int,
     step: Int,
+    min: Int = 0,
     format: (Int) -> String,
     onChange: (Int) -> Unit,
 ) {
@@ -297,19 +310,19 @@ private fun NumberSetting(
         if (note != null) Text(note, color = Muted, fontSize = 18.sp)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             StepButton("-") {
-                val v = (local - step).coerceIn(0, max)
+                val v = (local - step).coerceIn(min, max)
                 local = v
                 onChange(v)
             }
             Slider(
                 value = local.toFloat(),
-                onValueChange = { local = it.roundToInt().coerceIn(0, max) },
+                onValueChange = { local = it.roundToInt().coerceIn(min, max) },
                 onValueChangeFinished = { onChange(local) },
-                valueRange = 0f..max.toFloat(),
+                valueRange = min.toFloat()..max.toFloat(),
                 modifier = Modifier.weight(1f).height(64.dp),
             )
             StepButton("+") {
-                val v = (local + step).coerceIn(0, max)
+                val v = (local + step).coerceIn(min, max)
                 local = v
                 onChange(v)
             }

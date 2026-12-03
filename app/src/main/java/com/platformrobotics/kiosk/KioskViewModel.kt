@@ -29,6 +29,7 @@ data class LibraryState(
     val hasPermission: Boolean = false,
     /** Video files found in the folder, including ones that failed to play. */
     val videoCount: Int = 0,
+    val photoCount: Int = 0,
     val unplayable: Int = 0,
 )
 
@@ -117,14 +118,15 @@ class KioskViewModel(app: Application) : AndroidViewModel(app) {
             generation++
             Playlist(generation, playable, s.shuffle, System.nanoTime(), currentPath)
         }
-        Log.i(TAG, "Scan of ${s.mediaFolder}: ${result.files.size} video(s), ${playable.size} playable, playlist ${playlist.generation}")
+        Log.i(TAG, "Scan of ${s.mediaFolder}: ${result.files.size} file(s), ${playable.size} playable, playlist ${playlist.generation}")
         library.value = LibraryState(
             scanned = true,
             playlist = playlist,
             folder = s.mediaFolder,
             folderReadable = result.readable,
             hasPermission = hasPermission,
-            videoCount = result.files.size,
+            videoCount = result.files.count { !MediaScanner.isPhotoPath(it.path) },
+            photoCount = result.files.count { MediaScanner.isPhotoPath(it.path) },
             unplayable = result.files.size - playable.size,
         )
     }

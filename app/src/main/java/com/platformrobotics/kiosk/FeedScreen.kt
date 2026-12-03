@@ -60,6 +60,12 @@ class FeedSession {
 private fun pageId(playlist: Playlist, page: Int): Long =
     (playlist.generation.toLong() shl 32) or page.toLong()
 
+/** The player target for a page, or null if the page is a photo. */
+private fun videoTarget(playlist: Playlist, page: Int): Target? {
+    val path = playlist.fileAt(page).path
+    return if (MediaScanner.isPhotoPath(path)) null else Target(pageId(playlist, page), path)
+}
+
 private suspend fun advance(pagerState: PagerState, playlist: Playlist) {
     val next = pagerState.currentPage + 1
     if (next < playlist.pageCount) {
@@ -78,6 +84,7 @@ fun FeedScreen(
     playlist: Playlist,
     settings: KioskSettings,
     players: FeedPlayers,
+    photos: PhotoCache,
     session: FeedSession,
     /** In the foreground with no PIN pad or settings on top. */
     active: Boolean,
@@ -110,13 +117,9 @@ fun FeedScreen(
         val sparePage = (if (towardPrev) currentPage - 1 else currentPage + 1)
             .coerceIn(0, playlist.pageCount - 1)
         val curPath = playlist.fileAt(currentPage).path
-        val spare = if (sparePage == currentPage) {
-            null
-        } else {
-            Target(pageId(playlist, sparePage), playlist.fileAt(sparePage).path)
-        }
+        val spare = if (sparePage == currentPage) null else videoTarget(playlist, sparePage)
         Log.i(TAG, "Now on page $currentPage of playlist ${playlist.generation}: $curPath")
-        players.assign(Target(pageId(playlist, currentPage), curPath), spare)
+        players.assign(videoTarget(playlist, currentPage), spare)
         onCurrentVideo(curPath)
     }
 
@@ -135,14 +138,30 @@ fun FeedScreen(
     }
 
     // Attract mode: cut long videos short when "Max seconds per video" is set.
-    LaunchedEffect(attract, pagerState.settledPage, settings.maxSeconds, active) {
-        if (attract && active && settings.maxSeconds > 0) {
-            delay(settings.maxSeconds * 1000L)
-            scope.launch { advance(pagerState, playlist) }
+    // A photo moves on after "Seconds per photo".
+    LaunchedEffect(attract, pagerState.settledPage, settings.maxSeconds, settings.photoSeconds, active) {
+        if (attract && active) {
+            val isPhoto = MediaScanner.isPhotoPath(playlist.fileAt(pagerState.settledPage).path)
+            val seconds = if (isPhoto) settings.photoSeconds else settings.maxSeconds
+            if (seconds > 0) {
+                delay(seconds * 1000L)
+                scope.launch { advance(pagerState, playlist) }
+            }
         }
     }
 
     val onBadFileNow by rememberUpdatedState(onBadFile)
+    val reportBadFile: (String, String) -> Unit = { path, reason ->
+        val page = pagerState.currentPage
+        val currentPath = playlist.fileAt(page).path
+        var fallback: String? = null
+        if (currentPath == path) {
+            // Continue with the next playable neighbour.
+            val next = playlist.fileAt(page + 1).path
+            if (next != path) fallback = next
+        }
+        onBadFileNow(path, reason, fallback)
+    }
     DisposableEffect(players) {
         players.onEnded = { id ->
             val isCurrent = id == pageId(playlist, pagerState.currentPage)
@@ -155,17 +174,7 @@ fun FeedScreen(
                 }
             }
         }
-        players.onBadFile = { path, reason ->
-            val page = pagerState.currentPage
-            val currentPath = playlist.fileAt(page).path
-            var fallback: String? = null
-            if (currentPath == path) {
-                // Continue with the next playable neighbour.
-                val next = playlist.fileAt(page + 1).path
-                if (next != path) fallback = next
-            }
-            onBadFileNow(path, reason, fallback)
-        }
+        players.onBadFile = reportBadFile
         onDispose { }
     }
 
@@ -185,20 +194,30 @@ fun FeedScreen(
             userScrollEnabled = active,
             key = { it },
         ) { page ->
-            VideoPage(
-                pageId = pageId(playlist, page),
-                path = playlist.fileAt(page).path,
-                players = players,
-                fill = settings.fill,
-                onTap = {
-                    if (active && page == pagerState.currentPage) {
-                        val nowPaused = !session.userPaused
-                        session.userPaused = nowPaused
-                        flashShowsPause = nowPaused
-                        flashCount++
-                    }
-                },
-            )
+            val path = playlist.fileAt(page).path
+            if (MediaScanner.isPhotoPath(path)) {
+                PhotoPage(
+                    path = path,
+                    photos = photos,
+                    fill = settings.fill,
+                    onFailed = { reportBadFile(path, "could not decode photo") },
+                )
+            } else {
+                VideoPage(
+                    pageId = pageId(playlist, page),
+                    path = path,
+                    players = players,
+                    fill = settings.fill,
+                    onTap = {
+                        if (active && page == pagerState.currentPage) {
+                            val nowPaused = !session.userPaused
+                            session.userPaused = nowPaused
+                            flashShowsPause = nowPaused
+                            flashCount++
+                        }
+                    },
+                )
+            }
         }
         PlayPauseFlash(trigger = flashCount, showPause = flashShowsPause)
     }
@@ -266,6 +285,39 @@ private fun VideoPage(
         if (poster != null && (slot == null || !slot.firstFrame)) {
             Image(
                 bitmap = poster,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = if (fill) ContentScale.Crop else ContentScale.Fit,
+            )
+        }
+    }
+}
+
+/** A still photo, scaled like a video. It is decoded when its page comes near the screen. */
+@Composable
+private fun PhotoPage(
+    path: String,
+    photos: PhotoCache,
+    fill: Boolean,
+    onFailed: () -> Unit,
+) {
+    val onFailedNow by rememberUpdatedState(onFailed)
+    val bitmap = photos.images[path]
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxSize().background(Color.Black).clipToBounds(),
+        contentAlignment = Alignment.Center,
+    ) {
+        val windowW = constraints.maxWidth
+        val windowH = constraints.maxHeight
+        val missing = bitmap == null
+        LaunchedEffect(path, missing) {
+            if (missing && windowW > 0 && windowH > 0) {
+                if (!photos.load(path, windowW, windowH)) onFailedNow()
+            }
+        }
+        if (bitmap != null) {
+            Image(
+                bitmap = bitmap,
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = if (fill) ContentScale.Crop else ContentScale.Fit,

@@ -43,6 +43,7 @@ class KioskActions(
 fun KioskApp(
     vm: KioskViewModel,
     players: FeedPlayers,
+    photos: PhotoCache,
     foreground: Boolean,
     hasAudioFocus: Boolean,
     playerGain: Float,
@@ -76,6 +77,12 @@ fun KioskApp(
         if (feedActive) session.userPaused = false
     }
 
+    // Photos are decoded again after staff have been in settings, in case
+    // files were replaced.
+    LaunchedEffect(screen) {
+        if (screen == Screen.SETTINGS) photos.clear()
+    }
+
     // Back does nothing in the feed; on the PIN pad it returns to the feed.
     // The settings screen installs its own handler on top of this one.
     BackHandler(enabled = true) {
@@ -93,6 +100,7 @@ fun KioskApp(
                         playlist = playlist,
                         settings = settings,
                         players = players,
+                        photos = photos,
                         session = session,
                         active = feedActive,
                         foreground = foreground,
@@ -147,7 +155,7 @@ fun EmptyState(library: LibraryState, onGrant: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             Text(
-                "No videos found",
+                "No videos or photos found",
                 color = Color.White,
                 fontSize = 40.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -162,7 +170,7 @@ fun EmptyState(library: LibraryState, onGrant: () -> Unit) {
             val detail = when {
                 !library.hasPermission -> "The app does not have storage access yet."
                 !library.folderReadable -> "This folder is missing or cannot be read."
-                library.unplayable > 0 -> "${library.unplayable} video file(s) in this folder could not be played."
+                library.unplayable > 0 -> "${library.unplayable} file(s) in this folder could not be played."
                 else -> null
             }
             if (detail != null) {

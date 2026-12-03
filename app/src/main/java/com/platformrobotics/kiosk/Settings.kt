@@ -30,6 +30,8 @@ data class KioskSettings(
     val idleTimeout: Int = 30,
     /** Attract mode only. 0 means play each video to the end. */
     val maxSeconds: Int = 0,
+    /** Attract mode only: how long a photo stays up. */
+    val photoSeconds: Int = 8,
     val shuffle: Boolean = false,
     /** 0 to 100. */
     val volume: Int = 70,
@@ -51,6 +53,7 @@ class SettingsRepository(context: Context) {
         val FOLDER = stringPreferencesKey("media_folder")
         val IDLE = intPreferencesKey("idle_timeout")
         val MAX_SECONDS = intPreferencesKey("max_seconds")
+        val PHOTO_SECONDS = intPreferencesKey("photo_seconds")
         val SHUFFLE = booleanPreferencesKey("shuffle")
         val VOLUME = intPreferencesKey("volume")
         val FILL = booleanPreferencesKey("fill")
@@ -69,6 +72,7 @@ class SettingsRepository(context: Context) {
             prefs[Keys.FOLDER] = s.mediaFolder
             prefs[Keys.IDLE] = s.idleTimeout.coerceIn(0, 600)
             prefs[Keys.MAX_SECONDS] = s.maxSeconds.coerceIn(0, 600)
+            prefs[Keys.PHOTO_SECONDS] = s.photoSeconds.coerceIn(1, 600)
             prefs[Keys.SHUFFLE] = s.shuffle
             prefs[Keys.VOLUME] = s.volume.coerceIn(0, 100)
             prefs[Keys.FILL] = s.fill
@@ -88,6 +92,7 @@ class SettingsRepository(context: Context) {
             mediaFolder = p[Keys.FOLDER]?.takeIf { it.isNotBlank() } ?: d.mediaFolder,
             idleTimeout = (p[Keys.IDLE] ?: d.idleTimeout).coerceIn(0, 600),
             maxSeconds = (p[Keys.MAX_SECONDS] ?: d.maxSeconds).coerceIn(0, 600),
+            photoSeconds = (p[Keys.PHOTO_SECONDS] ?: d.photoSeconds).coerceIn(1, 600),
             shuffle = p[Keys.SHUFFLE] ?: d.shuffle,
             volume = (p[Keys.VOLUME] ?: d.volume).coerceIn(0, 100),
             fill = p[Keys.FILL] ?: d.fill,

@@ -1,7 +1,7 @@
 # Kiosk Player
 
 A full-screen, swipeable vertical video feed for a trade show kiosk. It plays
-the video files in one folder on the device, fully offline. Guests swipe
+the video files and shows the photos in one folder on the device, fully offline. Guests swipe
 through videos; when nobody is touching the screen it advances by itself.
 
 - Application ID: `com.platformrobotics.kiosk`
@@ -65,17 +65,21 @@ storage permission dialog. Access can also be granted from a computer:
 adb shell appops set com.platformrobotics.kiosk MANAGE_EXTERNAL_STORAGE allow
 ```
 
-## Where to put videos
+## Where to put videos and photos
 
-Copy the video files directly into this folder on the tablet (the app creates
+Copy the video and photo files directly into this folder on the tablet (the app creates
 it on first launch):
 
 ```
 /sdcard/KioskVideos
 ```
 
-- Accepted files: `.mp4`, `.m4v`, `.mov`, `.webm`, `.mkv`
-- Best results: 1080x1920 H.264 MP4 with AAC audio
+- Videos: `.mp4`, `.m4v`, `.mov`, `.webm`, `.mkv`
+- Photos: `.jpg`, `.jpeg`, `.png`, `.webp`, `.bmp`, `.gif` (first frame only),
+  `.heic`, `.heif` (if the tablet can decode them)
+- Videos and photos share one feed and one order. A photo stays up until it is
+  swiped away; in attract mode it moves on after "Seconds per photo"
+- Best results: 1080x1920 H.264 MP4 with AAC audio, and 1080x1920 portrait photos
 - Order: by filename, so `1.mp4`, `2.mp4`, `10.mp4` play in that order
 - Sub-folders and files whose names start with a dot are ignored
 - A file the tablet cannot play is skipped. It is tried again when the file
@@ -96,9 +100,10 @@ enter the PIN. The default PIN is **1234**.
 | Media folder | `/sdcard/KioskVideos` |
 | Idle timeout (seconds before the feed advances by itself; 0 = off) | 30 |
 | Max seconds per video in attract mode (0 = play to the end) | 0 |
+| Seconds per photo in attract mode | 8 |
 | Shuffle | Off |
 | Volume | 70% |
-| Video scaling (Fill crops, Fit letterboxes) | Fill |
+| Video and photo scaling (Fill crops, Fit letterboxes) | Fill |
 | Orientation (Portrait, Reverse portrait, Landscape, Follow system) | Portrait |
 | Admin PIN (4 to 8 digits) | 1234 |
 
@@ -123,7 +128,7 @@ This resets every setting, and storage access has to be granted again.
 
 ## Troubleshooting
 
-- **"No videos found":** check that storage access is granted and that the
+- **"No videos or photos found":** check that storage access is granted and that the
   files are directly inside the folder shown on screen.
 - **A video never appears:** the tablet could not decode it. Re-encode it as
   H.264 MP4. Skipped files are listed in `adb logcat -s Kiosk KioskPlayers KioskScan`.

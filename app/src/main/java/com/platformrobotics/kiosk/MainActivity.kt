@@ -37,6 +37,7 @@ class MainActivity : ComponentActivity() {
 
     private val vm: KioskViewModel by viewModels()
     private lateinit var players: FeedPlayers
+    private val photos = PhotoCache()
     private lateinit var audioFocus: AudioFocusController
 
     private var foreground by mutableStateOf(false)
@@ -112,6 +113,7 @@ class MainActivity : ComponentActivity() {
             KioskApp(
                 vm = vm,
                 players = players,
+                photos = photos,
                 foreground = foreground,
                 hasAudioFocus = audioFocus.hasFocus,
                 playerGain = playerGain,
@@ -139,6 +141,7 @@ class MainActivity : ComponentActivity() {
         foreground = false
         disarmCorner()
         players.release()
+        photos.clear()
         audioFocus.abandon()
         super.onStop()
     }

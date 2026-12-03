@@ -52,14 +52,23 @@ data class StorageRoot(val label: String, val dir: File)
 
 object MediaScanner {
     private const val TAG = "KioskScan"
-    private val EXTENSIONS = setOf("mp4", "m4v", "mov", "webm", "mkv")
+    private val VIDEO_EXTENSIONS = setOf("mp4", "m4v", "mov", "webm", "mkv")
+    private val PHOTO_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp", "bmp", "gif", "heic", "heif")
+
+    private fun extensionOf(name: String): String = name.substringAfterLast('.', "").lowercase(Locale.ROOT)
 
     fun isVideo(f: File): Boolean =
-        !f.name.startsWith(".") &&
-            f.extension.lowercase(Locale.ROOT) in EXTENSIONS &&
-            f.isFile
+        !f.name.startsWith(".") && extensionOf(f.name) in VIDEO_EXTENSIONS && f.isFile
 
-    /** Lists the video files directly inside [folder], in natural filename order. */
+    fun isPhoto(f: File): Boolean =
+        !f.name.startsWith(".") && extensionOf(f.name) in PHOTO_EXTENSIONS && f.isFile
+
+    fun isMedia(f: File): Boolean = isVideo(f) || isPhoto(f)
+
+    /** For a file already accepted by [scan]: is it shown as a still photo? */
+    fun isPhotoPath(path: String): Boolean = extensionOf(path.substringAfterLast('/')) in PHOTO_EXTENSIONS
+
+    /** Lists the video and photo files directly inside [folder], in natural filename order. */
     fun scan(folder: String): ScanResult {
         val dir = File(folder)
         try {
@@ -71,7 +80,7 @@ object MediaScanner {
                 Log.w(TAG, "Folder missing or unreadable: $folder")
                 return ScanResult(folder, false, emptyList())
             }
-            val files = listed.filter { isVideo(it) }
+            val files = listed.filter { isMedia(it) }
                 .sortedWith { x, y -> NaturalOrder.compare(x.name, y.name) }
             return ScanResult(folder, true, files)
         } catch (e: Exception) {
@@ -80,8 +89,8 @@ object MediaScanner {
         }
     }
 
-    fun countVideos(dir: File): Int = try {
-        dir.listFiles()?.count { isVideo(it) } ?: 0
+    fun countMedia(dir: File): Int = try {
+        dir.listFiles()?.count { isMedia(it) } ?: 0
     } catch (e: Exception) {
         0
     }
