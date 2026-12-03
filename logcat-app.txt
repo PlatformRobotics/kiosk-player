@@ -1,0 +1,533 @@
+12-03 19:03:17.073 I/KioskTest( 2112): PASS APK installs
+12-03 19:03:18.880 I/Kiosk   ( 2244): Foreground
+12-03 19:03:19.281 I/Kiosk   ( 2244): Scan of /sdcard/KioskVideos: 6 file(s), 6 playable, playlist 1
+12-03 19:03:19.325 I/KioskFeed( 2244): Feed shown for playlist 1 (6 videos)
+12-03 19:03:19.366 I/KioskFeed( 2244): Now on page 99996 of playlist 1: /sdcard/KioskVideos/1.mp4
+12-03 19:03:19.529 W/Kiosk   ( 2244): Skipping unplayable file (could not decode photo): /sdcard/KioskVideos/4b.jpg
+12-03 19:03:19.553 I/Kiosk   ( 2244): Scan of /sdcard/KioskVideos: 6 file(s), 5 playable, playlist 2
+12-03 19:03:19.589 I/KioskFeed( 2244): Feed removed for playlist 1
+12-03 19:03:19.589 I/KioskFeed( 2244): Feed shown for playlist 2 (5 videos)
+12-03 19:03:19.611 I/KioskFeed( 2244): Now on page 100000 of playlist 2: /sdcard/KioskVideos/1.mp4
+12-03 19:03:22.632 W/ModernMediaScanner( 1417): Trouble scanning /storage/emulated/0/KioskVideos/2b.mp4: java.lang.RuntimeException: setDataSource failed: status = 0x80000000
+12-03 19:03:27.462 I/KioskTest( 2404): PASS App is running after launch
+12-03 19:03:27.493 I/KioskTest( 2406): screenshot 01-launch
+12-03 19:03:28.095 I/KioskTest( 2415): swipe up
+12-03 19:03:28.332 D/AndroidRuntime( 2417): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:03:28.353 I/AndroidRuntime( 2417): Using default boot image
+12-03 19:03:28.353 I/AndroidRuntime( 2417): Leaving lock profiling enabled
+12-03 19:03:28.587 D/AndroidRuntime( 2417): Calling main entry com.android.commands.input.Input
+12-03 19:03:28.789 D/AndroidRuntime( 2417): Shutting down VM
+12-03 19:03:28.862 I/KioskFeed( 2244): Now on page 100001 of playlist 2: /sdcard/KioskVideos/2.mp4
+12-03 19:03:29.203 I/KioskFeed( 2244): Now on page 100001 of playlist 2: /sdcard/KioskVideos/2.mp4
+12-03 19:03:29.726 E/ExoPlayerImplInternal( 2244): Playback error
+12-03 19:03:29.726 E/ExoPlayerImplInternal( 2244):   androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-03 19:03:29.726 E/ExoPlayerImplInternal( 2244):       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleIoException(ExoPlayerImplInternal.java:736)
+12-03 19:03:29.726 E/ExoPlayerImplInternal( 2244):       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:706)
+12-03 19:03:29.726 E/ExoPlayerImplInternal( 2244):       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-03 19:03:29.726 E/ExoPlayerImplInternal( 2244):       at android.os.Looper.loop(Looper.java:223)
+12-03 19:03:29.726 E/ExoPlayerImplInternal( 2244):       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-03 19:03:29.726 E/ExoPlayerImplInternal( 2244):   Caused by: androidx.media3.exoplayer.source.UnrecognizedInputFormatException: None of the available extractors (FragmentedMp4Extractor, Mp4Extractor, FlvExtractor, FlacExtractor, WavExtractor, AmrExtractor, PsExtractor, OggExtractor, TsExtractor, MatroskaExtractor, AdtsExtractor, Ac3Extractor, Ac4Extractor, Mp3Extractor, AviExtractor, JpegExtractor, PngExtractor, WebpExtractor, BmpExtractor, HeifExtractor, AvifExtractor) could read the stream.{contentIsMalformed=false, dataType=1}
+12-03 19:03:29.726 E/ExoPlayerImplInternal( 2244):       at androidx.media3.exoplayer.source.BundledExtractorsAdapter.init(BundledExtractorsAdapter.java:108)
+12-03 19:03:29.726 E/ExoPlayerImplInternal( 2244):       at androidx.media3.exoplayer.source.ProgressiveMediaPeriod$ExtractingLoadable.load(ProgressiveMediaPeriod.java:1060)
+12-03 19:03:29.726 E/ExoPlayerImplInternal( 2244):       at androidx.media3.exoplayer.upstream.Loader$LoadTask.run(Loader.java:421)
+12-03 19:03:29.726 E/ExoPlayerImplInternal( 2244):       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-03 19:03:29.726 E/ExoPlayerImplInternal( 2244):       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-03 19:03:29.726 E/ExoPlayerImplInternal( 2244):       at java.lang.Thread.run(Thread.java:923)
+12-03 19:03:29.731 W/KioskPlayers( 2244): Playback problem (ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED) on /sdcard/KioskVideos/2b.mp4, retries so far: 0
+12-03 19:03:30.183 E/ExoPlayerImplInternal( 2244): Playback error
+12-03 19:03:30.183 E/ExoPlayerImplInternal( 2244):   androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-03 19:03:30.183 E/ExoPlayerImplInternal( 2244):       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleIoException(ExoPlayerImplInternal.java:736)
+12-03 19:03:30.183 E/ExoPlayerImplInternal( 2244):       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:706)
+12-03 19:03:30.183 E/ExoPlayerImplInternal( 2244):       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-03 19:03:30.183 E/ExoPlayerImplInternal( 2244):       at android.os.Looper.loop(Looper.java:223)
+12-03 19:03:30.183 E/ExoPlayerImplInternal( 2244):       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-03 19:03:30.183 E/ExoPlayerImplInternal( 2244):   Caused by: androidx.media3.exoplayer.source.UnrecognizedInputFormatException: None of the available extractors (FragmentedMp4Extractor, Mp4Extractor, FlvExtractor, FlacExtractor, WavExtractor, AmrExtractor, PsExtractor, OggExtractor, TsExtractor, MatroskaExtractor, AdtsExtractor, Ac3Extractor, Ac4Extractor, Mp3Extractor, AviExtractor, JpegExtractor, PngExtractor, WebpExtractor, BmpExtractor, HeifExtractor, AvifExtractor) could read the stream.{contentIsMalformed=false, dataType=1}
+12-03 19:03:30.183 E/ExoPlayerImplInternal( 2244):       at androidx.media3.exoplayer.source.BundledExtractorsAdapter.init(BundledExtractorsAdapter.java:108)
+12-03 19:03:30.183 E/ExoPlayerImplInternal( 2244):       at androidx.media3.exoplayer.source.ProgressiveMediaPeriod$ExtractingLoadable.load(ProgressiveMediaPeriod.java:1060)
+12-03 19:03:30.183 E/ExoPlayerImplInternal( 2244):       at androidx.media3.exoplayer.upstream.Loader$LoadTask.run(Loader.java:421)
+12-03 19:03:30.183 E/ExoPlayerImplInternal( 2244):       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-03 19:03:30.183 E/ExoPlayerImplInternal( 2244):       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-03 19:03:30.183 E/ExoPlayerImplInternal( 2244):       at java.lang.Thread.run(Thread.java:923)
+12-03 19:03:30.184 W/KioskPlayers( 2244): Playback problem (ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED) on /sdcard/KioskVideos/2b.mp4, retries so far: 1
+12-03 19:03:30.188 W/Kiosk   ( 2244): Skipping unplayable file (ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED): /sdcard/KioskVideos/2b.mp4
+12-03 19:03:30.247 I/Kiosk   ( 2244): Scan of /sdcard/KioskVideos: 6 file(s), 4 playable, playlist 3
+12-03 19:03:30.307 I/KioskFeed( 2244): Feed removed for playlist 2
+12-03 19:03:30.307 I/KioskFeed( 2244): Feed shown for playlist 3 (4 videos)
+12-03 19:03:30.327 I/KioskFeed( 2244): Now on page 100001 of playlist 3: /sdcard/KioskVideos/2.mp4
+12-03 19:03:32.274 I/KioskTest( 2449): screenshot 02-swipe-up
+12-03 19:03:36.868 I/KioskTest( 2458): swipe up
+12-03 19:03:36.959 D/AndroidRuntime( 2460): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:03:36.981 I/AndroidRuntime( 2460): Using default boot image
+12-03 19:03:36.981 I/AndroidRuntime( 2460): Leaving lock profiling enabled
+12-03 19:03:37.065 D/AndroidRuntime( 2460): Calling main entry com.android.commands.input.Input
+12-03 19:03:37.267 D/AndroidRuntime( 2460): Shutting down VM
+12-03 19:03:37.337 I/KioskFeed( 2244): Now on page 100002 of playlist 3: /sdcard/KioskVideos/3.mp4
+12-03 19:03:37.625 I/KioskFeed( 2244): Now on page 100002 of playlist 3: /sdcard/KioskVideos/3.mp4
+12-03 19:03:40.867 I/KioskTest( 2479): screenshot 03-skip-corrupt
+12-03 19:03:41.425 I/KioskTest( 2487): swipe up
+12-03 19:03:41.614 D/AndroidRuntime( 2489): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:03:41.620 I/AndroidRuntime( 2489): Using default boot image
+12-03 19:03:41.620 I/AndroidRuntime( 2489): Leaving lock profiling enabled
+12-03 19:03:41.737 D/AndroidRuntime( 2489): Calling main entry com.android.commands.input.Input
+12-03 19:03:41.943 D/AndroidRuntime( 2489): Shutting down VM
+12-03 19:03:42.012 I/KioskFeed( 2244): Now on page 100003 of playlist 3: /sdcard/KioskVideos/4.jpg
+12-03 19:03:42.272 I/KioskFeed( 2244): Now on page 100003 of playlist 3: /sdcard/KioskVideos/4.jpg
+12-03 19:03:45.388 I/KioskTest( 2514): screenshot 03b-photo
+12-03 19:03:50.580 I/KioskTest( 2523): screenshot 03c-photo-stays
+12-03 19:03:50.764 I/KioskTest( 2529): PASS Photo stays up while a guest is interacting
+12-03 19:03:50.774 I/KioskTest( 2531): swipe up
+12-03 19:03:50.818 D/AndroidRuntime( 2533): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:03:50.819 I/AndroidRuntime( 2533): Using default boot image
+12-03 19:03:50.819 I/AndroidRuntime( 2533): Leaving lock profiling enabled
+12-03 19:03:50.873 D/AndroidRuntime( 2533): Calling main entry com.android.commands.input.Input
+12-03 19:03:51.130 D/AndroidRuntime( 2533): Shutting down VM
+12-03 19:03:51.197 I/KioskFeed( 2244): Now on page 100004 of playlist 3: /sdcard/KioskVideos/1.mp4
+12-03 19:03:51.426 I/KioskFeed( 2244): Now on page 100004 of playlist 3: /sdcard/KioskVideos/1.mp4
+12-03 19:03:54.676 I/KioskTest( 2560): screenshot 04-wrap-forward
+12-03 19:03:55.147 I/KioskTest( 2568): swipe down
+12-03 19:03:55.272 D/AndroidRuntime( 2570): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:03:55.290 I/AndroidRuntime( 2570): Using default boot image
+12-03 19:03:55.290 I/AndroidRuntime( 2570): Leaving lock profiling enabled
+12-03 19:03:55.420 D/AndroidRuntime( 2570): Calling main entry com.android.commands.input.Input
+12-03 19:03:55.472 I/KioskFeed( 2244): Now on page 100004 of playlist 3: /sdcard/KioskVideos/1.mp4
+12-03 19:03:55.681 D/AndroidRuntime( 2570): Shutting down VM
+12-03 19:03:55.731 I/KioskFeed( 2244): Now on page 100003 of playlist 3: /sdcard/KioskVideos/4.jpg
+12-03 19:03:59.126 I/KioskTest( 2585): screenshot 05-wrap-back
+12-03 19:03:59.315 I/KioskTest( 2593): swipe down
+12-03 19:03:59.358 D/AndroidRuntime( 2595): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:03:59.360 I/AndroidRuntime( 2595): Using default boot image
+12-03 19:03:59.360 I/AndroidRuntime( 2595): Leaving lock profiling enabled
+12-03 19:03:59.417 D/AndroidRuntime( 2595): Calling main entry com.android.commands.input.Input
+12-03 19:03:59.485 I/KioskFeed( 2244): Now on page 100003 of playlist 3: /sdcard/KioskVideos/4.jpg
+12-03 19:03:59.668 D/AndroidRuntime( 2595): Shutting down VM
+12-03 19:03:59.812 I/KioskFeed( 2244): Now on page 100002 of playlist 3: /sdcard/KioskVideos/3.mp4
+12-03 19:04:03.210 I/KioskTest( 2624): screenshot 05b-back-to-video
+12-03 19:04:03.823 D/AndroidRuntime( 2632): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:03.829 I/AndroidRuntime( 2632): Using default boot image
+12-03 19:04:03.829 I/AndroidRuntime( 2632): Leaving lock profiling enabled
+12-03 19:04:03.896 D/AndroidRuntime( 2632): Calling main entry com.android.commands.input.Input
+12-03 19:04:03.958 D/AndroidRuntime( 2632): Shutting down VM
+12-03 19:04:04.397 I/KioskTest( 2645): screenshot 06-paused
+12-03 19:04:06.133 D/AndroidRuntime( 2658): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:06.134 I/AndroidRuntime( 2658): Using default boot image
+12-03 19:04:06.134 I/AndroidRuntime( 2658): Leaving lock profiling enabled
+12-03 19:04:06.209 D/AndroidRuntime( 2658): Calling main entry com.android.commands.input.Input
+12-03 19:04:06.229 D/AndroidRuntime( 2658): Shutting down VM
+12-03 19:04:07.919 D/AndroidRuntime( 2675): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:07.958 I/AndroidRuntime( 2675): Using default boot image
+12-03 19:04:07.959 I/AndroidRuntime( 2675): Leaving lock profiling enabled
+12-03 19:04:08.054 D/AndroidRuntime( 2675): Calling main entry com.android.commands.input.Input
+12-03 19:04:08.216 D/AndroidRuntime( 2675): Shutting down VM
+12-03 19:04:08.773 D/AndroidRuntime( 2691): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:08.803 I/AndroidRuntime( 2691): Using default boot image
+12-03 19:04:08.803 I/AndroidRuntime( 2691): Leaving lock profiling enabled
+12-03 19:04:08.896 D/AndroidRuntime( 2691): Calling main entry com.android.commands.input.Input
+12-03 19:04:09.063 D/AndroidRuntime( 2691): Shutting down VM
+12-03 19:04:09.700 D/AndroidRuntime( 2706): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:09.702 I/AndroidRuntime( 2706): Using default boot image
+12-03 19:04:09.702 I/AndroidRuntime( 2706): Leaving lock profiling enabled
+12-03 19:04:09.820 D/AndroidRuntime( 2706): Calling main entry com.android.commands.input.Input
+12-03 19:04:09.977 D/AndroidRuntime( 2706): Shutting down VM
+12-03 19:04:11.471 I/KioskTest( 2722): PASS Volume keys do not change the volume
+12-03 19:04:11.697 D/AndroidRuntime( 2726): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:11.723 I/AndroidRuntime( 2726): Using default boot image
+12-03 19:04:11.723 I/AndroidRuntime( 2726): Leaving lock profiling enabled
+12-03 19:04:11.876 D/AndroidRuntime( 2726): Calling main entry com.android.commands.input.Input
+12-03 19:04:11.906 D/AndroidRuntime( 2726): Shutting down VM
+12-03 19:04:14.011 I/KioskTest( 2749): PASS Back does nothing in the feed
+12-03 19:04:14.097 D/AndroidRuntime( 2751): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:14.119 I/AndroidRuntime( 2751): Using default boot image
+12-03 19:04:14.119 I/AndroidRuntime( 2751): Leaving lock profiling enabled
+12-03 19:04:14.196 D/AndroidRuntime( 2751): Calling main entry com.android.commands.input.Input
+12-03 19:04:19.901 D/AndroidRuntime( 2751): Shutting down VM
+12-03 19:04:21.322 I/KioskTest( 2764): screenshot 07-pin-pad
+12-03 19:04:21.553 D/AndroidRuntime( 2770): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:21.555 I/AndroidRuntime( 2770): Using default boot image
+12-03 19:04:21.555 I/AndroidRuntime( 2770): Leaving lock profiling enabled
+12-03 19:04:21.613 D/AndroidRuntime( 2770): Calling main entry com.android.commands.uiautomator.Launcher
+12-03 19:04:22.671 D/AndroidRuntime( 2770): Shutting down VM
+12-03 19:04:23.138 D/AndroidRuntime( 2789): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:23.139 I/AndroidRuntime( 2789): Using default boot image
+12-03 19:04:23.139 I/AndroidRuntime( 2789): Leaving lock profiling enabled
+12-03 19:04:23.194 D/AndroidRuntime( 2789): Calling main entry com.android.commands.input.Input
+12-03 19:04:23.202 D/AndroidRuntime( 2789): Shutting down VM
+12-03 19:04:24.107 D/AndroidRuntime( 2802): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:24.109 I/AndroidRuntime( 2802): Using default boot image
+12-03 19:04:24.109 I/AndroidRuntime( 2802): Leaving lock profiling enabled
+12-03 19:04:24.161 D/AndroidRuntime( 2802): Calling main entry com.android.commands.input.Input
+12-03 19:04:24.190 D/AndroidRuntime( 2802): Shutting down VM
+12-03 19:04:25.059 D/AndroidRuntime( 2815): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:25.076 I/AndroidRuntime( 2815): Using default boot image
+12-03 19:04:25.076 I/AndroidRuntime( 2815): Leaving lock profiling enabled
+12-03 19:04:25.129 D/AndroidRuntime( 2815): Calling main entry com.android.commands.input.Input
+12-03 19:04:25.137 D/AndroidRuntime( 2815): Shutting down VM
+12-03 19:04:26.015 D/AndroidRuntime( 2828): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:26.017 I/AndroidRuntime( 2828): Using default boot image
+12-03 19:04:26.017 I/AndroidRuntime( 2828): Leaving lock profiling enabled
+12-03 19:04:26.071 D/AndroidRuntime( 2828): Calling main entry com.android.commands.input.Input
+12-03 19:04:26.079 D/AndroidRuntime( 2828): Shutting down VM
+12-03 19:04:26.959 D/AndroidRuntime( 2841): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:26.975 I/AndroidRuntime( 2841): Using default boot image
+12-03 19:04:26.975 I/AndroidRuntime( 2841): Leaving lock profiling enabled
+12-03 19:04:27.028 D/AndroidRuntime( 2841): Calling main entry com.android.commands.input.Input
+12-03 19:04:27.056 D/AndroidRuntime( 2841): Shutting down VM
+12-03 19:04:29.412 I/KioskTest( 2855): PASS Holding the top-right corner opens the PIN pad
+12-03 19:04:29.597 D/AndroidRuntime( 2857): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:29.644 I/AndroidRuntime( 2857): Using default boot image
+12-03 19:04:29.644 I/AndroidRuntime( 2857): Leaving lock profiling enabled
+12-03 19:04:29.737 D/AndroidRuntime( 2857): Calling main entry com.android.commands.uiautomator.Launcher
+12-03 19:04:30.839 D/AndroidRuntime( 2857): Shutting down VM
+12-03 19:04:31.406 I/KioskTest( 2876): PASS Wrong PIN is rejected
+12-03 19:04:31.459 I/KioskTest( 2878): screenshot 08-after-wrong-pin
+12-03 19:04:31.905 I/KioskTest( 2886): PASS Feed is showing after a wrong PIN
+12-03 19:04:32.031 D/AndroidRuntime( 2888): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:32.056 I/AndroidRuntime( 2888): Using default boot image
+12-03 19:04:32.056 I/AndroidRuntime( 2888): Leaving lock profiling enabled
+12-03 19:04:32.177 D/AndroidRuntime( 2888): Calling main entry com.android.commands.input.Input
+12-03 19:04:37.884 D/AndroidRuntime( 2888): Shutting down VM
+12-03 19:04:39.340 D/AndroidRuntime( 2901): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:39.342 I/AndroidRuntime( 2901): Using default boot image
+12-03 19:04:39.342 I/AndroidRuntime( 2901): Leaving lock profiling enabled
+12-03 19:04:39.396 D/AndroidRuntime( 2901): Calling main entry com.android.commands.uiautomator.Launcher
+12-03 19:04:40.434 D/AndroidRuntime( 2901): Shutting down VM
+12-03 19:04:40.902 D/AndroidRuntime( 2919): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:40.903 I/AndroidRuntime( 2919): Using default boot image
+12-03 19:04:40.903 I/AndroidRuntime( 2919): Leaving lock profiling enabled
+12-03 19:04:40.958 D/AndroidRuntime( 2919): Calling main entry com.android.commands.input.Input
+12-03 19:04:40.990 D/AndroidRuntime( 2919): Shutting down VM
+12-03 19:04:41.859 D/AndroidRuntime( 2932): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:41.861 I/AndroidRuntime( 2932): Using default boot image
+12-03 19:04:41.861 I/AndroidRuntime( 2932): Leaving lock profiling enabled
+12-03 19:04:41.914 D/AndroidRuntime( 2932): Calling main entry com.android.commands.input.Input
+12-03 19:04:41.921 D/AndroidRuntime( 2932): Shutting down VM
+12-03 19:04:42.799 D/AndroidRuntime( 2945): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:42.801 I/AndroidRuntime( 2945): Using default boot image
+12-03 19:04:42.801 I/AndroidRuntime( 2945): Leaving lock profiling enabled
+12-03 19:04:42.856 D/AndroidRuntime( 2945): Calling main entry com.android.commands.input.Input
+12-03 19:04:42.871 D/AndroidRuntime( 2945): Shutting down VM
+12-03 19:04:43.756 D/AndroidRuntime( 2958): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:43.772 I/AndroidRuntime( 2958): Using default boot image
+12-03 19:04:43.772 I/AndroidRuntime( 2958): Leaving lock profiling enabled
+12-03 19:04:43.825 D/AndroidRuntime( 2958): Calling main entry com.android.commands.input.Input
+12-03 19:04:43.835 D/AndroidRuntime( 2958): Shutting down VM
+12-03 19:04:44.718 D/AndroidRuntime( 2971): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:44.720 I/AndroidRuntime( 2971): Using default boot image
+12-03 19:04:44.720 I/AndroidRuntime( 2971): Leaving lock profiling enabled
+12-03 19:04:44.780 D/AndroidRuntime( 2971): Calling main entry com.android.commands.input.Input
+12-03 19:04:44.787 D/AndroidRuntime( 2971): Shutting down VM
+12-03 19:04:47.144 D/AndroidRuntime( 2984): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:47.146 I/AndroidRuntime( 2984): Using default boot image
+12-03 19:04:47.146 I/AndroidRuntime( 2984): Leaving lock profiling enabled
+12-03 19:04:47.201 D/AndroidRuntime( 2984): Calling main entry com.android.commands.uiautomator.Launcher
+12-03 19:04:48.238 D/AndroidRuntime( 2984): Shutting down VM
+12-03 19:04:48.674 I/KioskTest( 3002): screenshot 09-settings
+12-03 19:04:48.872 I/KioskTest( 3008): PASS Correct PIN opens settings
+12-03 19:04:48.882 I/KioskTest( 3010): PASS Settings show the video and photo count
+12-03 19:04:48.927 D/AndroidRuntime( 3012): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:48.929 I/AndroidRuntime( 3012): Using default boot image
+12-03 19:04:48.929 I/AndroidRuntime( 3012): Leaving lock profiling enabled
+12-03 19:04:48.985 D/AndroidRuntime( 3012): Calling main entry com.android.commands.uiautomator.Launcher
+12-03 19:04:50.023 D/AndroidRuntime( 3012): Shutting down VM
+12-03 19:04:50.457 I/KioskTest( 3030): PASS Shuffle switch is present and off
+12-03 19:04:50.501 D/AndroidRuntime( 3032): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:50.503 I/AndroidRuntime( 3032): Using default boot image
+12-03 19:04:50.503 I/AndroidRuntime( 3032): Leaving lock profiling enabled
+12-03 19:04:50.560 D/AndroidRuntime( 3032): Calling main entry com.android.commands.uiautomator.Launcher
+12-03 19:04:51.604 D/AndroidRuntime( 3032): Shutting down VM
+12-03 19:04:52.070 D/AndroidRuntime( 3050): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:52.072 I/AndroidRuntime( 3050): Using default boot image
+12-03 19:04:52.072 I/AndroidRuntime( 3050): Leaving lock profiling enabled
+12-03 19:04:52.126 D/AndroidRuntime( 3050): Calling main entry com.android.commands.input.Input
+12-03 19:04:52.170 D/AndroidRuntime( 3050): Shutting down VM
+12-03 19:04:53.433 D/AndroidRuntime( 3064): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:53.435 I/AndroidRuntime( 3064): Using default boot image
+12-03 19:04:53.435 I/AndroidRuntime( 3064): Leaving lock profiling enabled
+12-03 19:04:53.490 D/AndroidRuntime( 3064): Calling main entry com.android.commands.uiautomator.Launcher
+12-03 19:04:54.522 D/AndroidRuntime( 3064): Shutting down VM
+12-03 19:04:54.955 I/KioskTest( 3082): PASS Shuffle switch turns on
+12-03 19:04:54.997 D/AndroidRuntime( 3084): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:54.999 I/AndroidRuntime( 3084): Using default boot image
+12-03 19:04:54.999 I/AndroidRuntime( 3084): Leaving lock profiling enabled
+12-03 19:04:55.055 D/AndroidRuntime( 3084): Calling main entry com.android.commands.uiautomator.Launcher
+12-03 19:04:56.088 D/AndroidRuntime( 3084): Shutting down VM
+12-03 19:04:56.555 D/AndroidRuntime( 3102): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:56.556 I/AndroidRuntime( 3102): Using default boot image
+12-03 19:04:56.556 I/AndroidRuntime( 3102): Leaving lock profiling enabled
+12-03 19:04:56.610 D/AndroidRuntime( 3102): Calling main entry com.android.commands.input.Input
+12-03 19:04:57.130 D/AndroidRuntime( 3102): Shutting down VM
+12-03 19:04:58.797 D/AndroidRuntime( 3115): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:04:58.798 I/AndroidRuntime( 3115): Using default boot image
+12-03 19:04:58.798 I/AndroidRuntime( 3115): Leaving lock profiling enabled
+12-03 19:04:58.852 D/AndroidRuntime( 3115): Calling main entry com.android.commands.uiautomator.Launcher
+12-03 19:04:59.886 D/AndroidRuntime( 3115): Shutting down VM
+12-03 19:05:00.355 D/AndroidRuntime( 3133): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:05:00.356 I/AndroidRuntime( 3133): Using default boot image
+12-03 19:05:00.356 I/AndroidRuntime( 3133): Leaving lock profiling enabled
+12-03 19:05:00.412 D/AndroidRuntime( 3133): Calling main entry com.android.commands.input.Input
+12-03 19:05:00.422 D/AndroidRuntime( 3133): Shutting down VM
+12-03 19:05:01.683 D/AndroidRuntime( 3147): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:05:01.685 I/AndroidRuntime( 3147): Using default boot image
+12-03 19:05:01.685 I/AndroidRuntime( 3147): Leaving lock profiling enabled
+12-03 19:05:01.738 D/AndroidRuntime( 3147): Calling main entry com.android.commands.uiautomator.Launcher
+12-03 19:05:02.775 D/AndroidRuntime( 3147): Shutting down VM
+12-03 19:05:03.246 D/AndroidRuntime( 3166): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:05:03.248 I/AndroidRuntime( 3166): Using default boot image
+12-03 19:05:03.248 I/AndroidRuntime( 3166): Leaving lock profiling enabled
+12-03 19:05:03.305 D/AndroidRuntime( 3166): Calling main entry com.android.commands.input.Input
+12-03 19:05:03.314 D/AndroidRuntime( 3166): Shutting down VM
+12-03 19:05:04.628 I/KioskTest( 3180): PASS Landscape option can be reached
+12-03 19:05:07.640 I/KioskTest( 3184): screenshot 10-settings-landscape
+12-03 19:05:07.903 D/AndroidRuntime( 3190): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:05:07.905 I/AndroidRuntime( 3190): Using default boot image
+12-03 19:05:07.905 I/AndroidRuntime( 3190): Leaving lock profiling enabled
+12-03 19:05:07.959 D/AndroidRuntime( 3190): Calling main entry com.android.commands.uiautomator.Launcher
+12-03 19:05:08.996 D/AndroidRuntime( 3190): Shutting down VM
+12-03 19:05:11.478 D/AndroidRuntime( 3208): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:05:11.480 I/AndroidRuntime( 3208): Using default boot image
+12-03 19:05:11.480 I/AndroidRuntime( 3208): Leaving lock profiling enabled
+12-03 19:05:11.537 D/AndroidRuntime( 3208): Calling main entry com.android.commands.uiautomator.Launcher
+12-03 19:05:12.555 D/AndroidRuntime( 3208): Shutting down VM
+12-03 19:05:15.022 D/AndroidRuntime( 3226): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:05:15.023 I/AndroidRuntime( 3226): Using default boot image
+12-03 19:05:15.023 I/AndroidRuntime( 3226): Leaving lock profiling enabled
+12-03 19:05:15.077 D/AndroidRuntime( 3226): Calling main entry com.android.commands.uiautomator.Launcher
+12-03 19:05:16.108 D/AndroidRuntime( 3226): Shutting down VM
+12-03 19:05:18.580 D/AndroidRuntime( 3244): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:05:18.582 I/AndroidRuntime( 3244): Using default boot image
+12-03 19:05:18.582 I/AndroidRuntime( 3244): Leaving lock profiling enabled
+12-03 19:05:18.635 D/AndroidRuntime( 3244): Calling main entry com.android.commands.uiautomator.Launcher
+12-03 19:05:19.656 D/AndroidRuntime( 3244): Shutting down VM
+12-03 19:05:22.090 I/KioskTest( 3262): FAIL Settings screen survives a rotation to landscape
+12-03 19:05:22.135 D/AndroidRuntime( 3264): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:05:22.137 I/AndroidRuntime( 3264): Using default boot image
+12-03 19:05:22.137 I/AndroidRuntime( 3264): Leaving lock profiling enabled
+12-03 19:05:22.190 D/AndroidRuntime( 3264): Calling main entry com.android.commands.uiautomator.Launcher
+12-03 19:05:23.212 D/AndroidRuntime( 3264): Shutting down VM
+12-03 19:05:23.680 D/AndroidRuntime( 3282): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:05:23.681 I/AndroidRuntime( 3282): Using default boot image
+12-03 19:05:23.682 I/AndroidRuntime( 3282): Leaving lock profiling enabled
+12-03 19:05:23.743 D/AndroidRuntime( 3282): Calling main entry com.android.commands.input.Input
+12-03 19:05:24.287 D/AndroidRuntime( 3282): Shutting down VM
+12-03 19:05:25.971 D/AndroidRuntime( 3295): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:05:25.973 I/AndroidRuntime( 3295): Using default boot image
+12-03 19:05:25.973 I/AndroidRuntime( 3295): Leaving lock profiling enabled
+12-03 19:05:26.027 D/AndroidRuntime( 3295): Calling main entry com.android.commands.uiautomator.Launcher
+12-03 19:05:27.058 D/AndroidRuntime( 3295): Shutting down VM
+12-03 19:05:27.527 D/AndroidRuntime( 3313): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:05:27.528 I/AndroidRuntime( 3313): Using default boot image
+12-03 19:05:27.528 I/AndroidRuntime( 3313): Leaving lock profiling enabled
+12-03 19:05:27.581 D/AndroidRuntime( 3313): Calling main entry com.android.commands.input.Input
+12-03 19:05:27.590 D/AndroidRuntime( 3313): Shutting down VM
+12-03 19:05:28.852 I/KioskTest( 3329): PASS Settings scroll in landscape
+12-03 19:05:31.862 I/KioskTest( 3332): screenshot 10b-settings-portrait-again
+12-03 19:05:32.101 D/AndroidRuntime( 3338): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:05:32.103 I/AndroidRuntime( 3338): Using default boot image
+12-03 19:05:32.103 I/AndroidRuntime( 3338): Leaving lock profiling enabled
+12-03 19:05:32.161 D/AndroidRuntime( 3338): Calling main entry com.android.commands.uiautomator.Launcher
+12-03 19:05:33.199 D/AndroidRuntime( 3338): Shutting down VM
+12-03 19:05:33.667 D/AndroidRuntime( 3356): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:05:33.668 I/AndroidRuntime( 3356): Using default boot image
+12-03 19:05:33.668 I/AndroidRuntime( 3356): Leaving lock profiling enabled
+12-03 19:05:33.722 D/AndroidRuntime( 3356): Calling main entry com.android.commands.input.Input
+12-03 19:05:33.730 D/AndroidRuntime( 3356): Shutting down VM
+12-03 19:05:34.993 D/AndroidRuntime( 3370): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:05:34.995 I/AndroidRuntime( 3370): Using default boot image
+12-03 19:05:34.995 I/AndroidRuntime( 3370): Leaving lock profiling enabled
+12-03 19:05:35.051 D/AndroidRuntime( 3370): Calling main entry com.android.commands.uiautomator.Launcher
+12-03 19:05:36.082 D/AndroidRuntime( 3370): Shutting down VM
+12-03 19:05:36.548 D/AndroidRuntime( 3388): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:05:36.550 I/AndroidRuntime( 3388): Using default boot image
+12-03 19:05:36.550 I/AndroidRuntime( 3388): Leaving lock profiling enabled
+12-03 19:05:36.603 D/AndroidRuntime( 3388): Calling main entry com.android.commands.input.Input
+12-03 19:05:36.611 D/AndroidRuntime( 3388): Shutting down VM
+12-03 19:05:36.613 I/Kiosk   ( 2244): Scan of /sdcard/KioskVideos: 6 file(s), 4 playable, playlist 4
+12-03 19:05:36.633 I/KioskFeed( 2244): Feed removed for playlist 3
+12-03 19:05:36.633 I/KioskFeed( 2244): Feed shown for playlist 4 (4 videos)
+12-03 19:05:36.645 I/KioskFeed( 2244): Now on page 100003 of playlist 4: /sdcard/KioskVideos/3.mp4
+12-03 19:05:41.880 I/KioskTest( 3407): screenshot 11-back-to-feed
+12-03 19:05:42.448 I/KioskTest( 3413): PASS Feed plays after leaving settings
+12-03 19:05:43.721 I/Kiosk   ( 3434): Foreground
+12-03 19:05:44.060 I/Kiosk   ( 3434): Scan of /sdcard/KioskVideos: 6 file(s), 6 playable, playlist 1
+12-03 19:05:44.093 I/KioskFeed( 3434): Feed shown for playlist 1 (6 videos)
+12-03 19:05:44.186 I/KioskFeed( 3434): Now on page 99996 of playlist 1: /sdcard/KioskVideos/3.mp4
+12-03 19:05:44.353 W/Kiosk   ( 3434): Skipping unplayable file (could not decode photo): /sdcard/KioskVideos/4b.jpg
+12-03 19:05:44.395 I/Kiosk   ( 3434): Scan of /sdcard/KioskVideos: 6 file(s), 5 playable, playlist 2
+12-03 19:05:44.567 I/KioskFeed( 3434): Feed removed for playlist 1
+12-03 19:05:44.567 I/KioskFeed( 3434): Feed shown for playlist 2 (5 videos)
+12-03 19:05:44.584 I/KioskFeed( 3434): Now on page 100001 of playlist 2: /sdcard/KioskVideos/3.mp4
+12-03 19:05:52.001 I/KioskTest( 3496): screenshot 12-relaunch
+12-03 19:05:52.586 I/KioskTest( 3504): PASS Feed plays after force-stop and relaunch
+12-03 19:05:52.749 D/AndroidRuntime( 3506): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:05:52.761 I/AndroidRuntime( 3506): Using default boot image
+12-03 19:05:52.761 I/AndroidRuntime( 3506): Leaving lock profiling enabled
+12-03 19:05:52.877 D/AndroidRuntime( 3506): Calling main entry com.android.commands.input.Input
+12-03 19:05:58.584 D/AndroidRuntime( 3506): Shutting down VM
+12-03 19:06:00.046 D/AndroidRuntime( 3521): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:06:00.048 I/AndroidRuntime( 3521): Using default boot image
+12-03 19:06:00.048 I/AndroidRuntime( 3521): Leaving lock profiling enabled
+12-03 19:06:00.105 D/AndroidRuntime( 3521): Calling main entry com.android.commands.uiautomator.Launcher
+12-03 19:06:01.158 D/AndroidRuntime( 3521): Shutting down VM
+12-03 19:06:01.627 D/AndroidRuntime( 3539): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:06:01.629 I/AndroidRuntime( 3539): Using default boot image
+12-03 19:06:01.629 I/AndroidRuntime( 3539): Leaving lock profiling enabled
+12-03 19:06:01.686 D/AndroidRuntime( 3539): Calling main entry com.android.commands.input.Input
+12-03 19:06:01.697 D/AndroidRuntime( 3539): Shutting down VM
+12-03 19:06:02.604 D/AndroidRuntime( 3552): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:06:02.605 I/AndroidRuntime( 3552): Using default boot image
+12-03 19:06:02.621 I/AndroidRuntime( 3552): Leaving lock profiling enabled
+12-03 19:06:02.675 D/AndroidRuntime( 3552): Calling main entry com.android.commands.input.Input
+12-03 19:06:02.683 D/AndroidRuntime( 3552): Shutting down VM
+12-03 19:06:03.565 D/AndroidRuntime( 3565): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:06:03.566 I/AndroidRuntime( 3565): Using default boot image
+12-03 19:06:03.566 I/AndroidRuntime( 3565): Leaving lock profiling enabled
+12-03 19:06:03.621 D/AndroidRuntime( 3565): Calling main entry com.android.commands.input.Input
+12-03 19:06:03.630 D/AndroidRuntime( 3565): Shutting down VM
+12-03 19:06:04.507 D/AndroidRuntime( 3578): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:06:04.524 I/AndroidRuntime( 3578): Using default boot image
+12-03 19:06:04.524 I/AndroidRuntime( 3578): Leaving lock profiling enabled
+12-03 19:06:04.576 D/AndroidRuntime( 3578): Calling main entry com.android.commands.input.Input
+12-03 19:06:04.584 D/AndroidRuntime( 3578): Shutting down VM
+12-03 19:06:05.465 D/AndroidRuntime( 3591): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:06:05.467 I/AndroidRuntime( 3591): Using default boot image
+12-03 19:06:05.467 I/AndroidRuntime( 3591): Leaving lock profiling enabled
+12-03 19:06:05.520 D/AndroidRuntime( 3591): Calling main entry com.android.commands.input.Input
+12-03 19:06:05.526 D/AndroidRuntime( 3591): Shutting down VM
+12-03 19:06:07.849 I/KioskTest( 3604): screenshot 12b-settings-after-relaunch
+12-03 19:06:08.078 D/AndroidRuntime( 3610): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:06:08.080 I/AndroidRuntime( 3610): Using default boot image
+12-03 19:06:08.080 I/AndroidRuntime( 3610): Leaving lock profiling enabled
+12-03 19:06:08.133 D/AndroidRuntime( 3610): Calling main entry com.android.commands.uiautomator.Launcher
+12-03 19:06:09.178 D/AndroidRuntime( 3610): Shutting down VM
+12-03 19:06:09.610 I/KioskTest( 3628): PASS Shuffle setting persisted across force-stop
+12-03 19:06:09.653 D/AndroidRuntime( 3630): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:06:09.655 I/AndroidRuntime( 3630): Using default boot image
+12-03 19:06:09.655 I/AndroidRuntime( 3630): Leaving lock profiling enabled
+12-03 19:06:09.710 D/AndroidRuntime( 3630): Calling main entry com.android.commands.uiautomator.Launcher
+12-03 19:06:10.751 D/AndroidRuntime( 3630): Shutting down VM
+12-03 19:06:11.214 D/AndroidRuntime( 3648): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:06:11.215 I/AndroidRuntime( 3648): Using default boot image
+12-03 19:06:11.215 I/AndroidRuntime( 3648): Leaving lock profiling enabled
+12-03 19:06:11.267 D/AndroidRuntime( 3648): Calling main entry com.android.commands.input.Input
+12-03 19:06:11.277 D/AndroidRuntime( 3648): Shutting down VM
+12-03 19:06:11.301 I/mrobotics.kios( 3434): Compiler allocated 4539KB to compile void com.platformrobotics.kiosk.SettingsScreenKt.SettingsScreen(com.platformrobotics.kiosk.KioskViewModel, com.platformrobotics.kiosk.KioskSettings, com.platformrobotics.kiosk.LibraryState, com.platformrobotics.kiosk.KioskActions, androidx.compose.runtime.Composer, int)
+12-03 19:06:12.558 D/AndroidRuntime( 3662): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:06:12.560 I/AndroidRuntime( 3662): Using default boot image
+12-03 19:06:12.560 I/AndroidRuntime( 3662): Leaving lock profiling enabled
+12-03 19:06:12.611 D/AndroidRuntime( 3662): Calling main entry com.android.commands.uiautomator.Launcher
+12-03 19:06:13.664 D/AndroidRuntime( 3662): Shutting down VM
+12-03 19:06:14.105 I/KioskTest( 3680): PASS Shuffle switch turns off
+12-03 19:06:14.147 D/AndroidRuntime( 3682): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:06:14.148 I/AndroidRuntime( 3682): Using default boot image
+12-03 19:06:14.148 I/AndroidRuntime( 3682): Leaving lock profiling enabled
+12-03 19:06:14.200 D/AndroidRuntime( 3682): Calling main entry com.android.commands.uiautomator.Launcher
+12-03 19:06:15.235 D/AndroidRuntime( 3682): Shutting down VM
+12-03 19:06:15.700 D/AndroidRuntime( 3700): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:06:15.701 I/AndroidRuntime( 3700): Using default boot image
+12-03 19:06:15.701 I/AndroidRuntime( 3700): Leaving lock profiling enabled
+12-03 19:06:15.752 D/AndroidRuntime( 3700): Calling main entry com.android.commands.input.Input
+12-03 19:06:15.761 D/AndroidRuntime( 3700): Shutting down VM
+12-03 19:06:15.793 I/Kiosk   ( 3434): Scan of /sdcard/KioskVideos: 6 file(s), 5 playable, playlist 3
+12-03 19:06:15.834 I/KioskFeed( 3434): Feed removed for playlist 2
+12-03 19:06:15.834 I/KioskFeed( 3434): Feed shown for playlist 3 (5 videos)
+12-03 19:06:15.845 I/KioskFeed( 3434): Now on page 100003 of playlist 3: /sdcard/KioskVideos/3.mp4
+12-03 19:06:21.009 I/KioskTest( 3720): screenshot 13-shuffle-off
+12-03 19:06:21.677 I/KioskTest( 3726): PASS Feed plays after turning shuffle off
+12-03 19:06:21.699 I/KioskTest( 3728): screenshot 14-interactive-0
+12-03 19:06:24.314 I/KioskTest( 3734): screenshot 14-interactive-1
+12-03 19:06:26.734 I/KioskTest( 3740): screenshot 14-interactive-2
+12-03 19:06:29.280 I/KioskTest( 3748): screenshot 14-interactive-3
+12-03 19:06:31.725 I/KioskTest( 3754): screenshot 14-interactive-4
+12-03 19:06:34.170 I/KioskTest( 3760): PASS Video loops while a guest is interacting
+12-03 19:06:45.790 I/KioskFeed( 3434): Attract mode on after 30 s idle
+12-03 19:06:46.519 I/KioskFeed( 3434): Video ended (current=true, attract=true, scrolling=false)
+12-03 19:06:46.519 I/KioskFeed( 3434): Attract: advancing to page 100004
+12-03 19:06:46.734 I/KioskFeed( 3434): Now on page 100004 of playlist 3: /sdcard/KioskVideos/4.jpg
+12-03 19:06:46.967 I/KioskFeed( 3434): Now on page 100004 of playlist 3: /sdcard/KioskVideos/4.jpg
+12-03 19:06:55.065 I/KioskFeed( 3434): Attract: advancing to page 100005
+12-03 19:06:55.263 I/KioskFeed( 3434): Now on page 100005 of playlist 3: /sdcard/KioskVideos/1.mp4
+12-03 19:06:55.526 I/KioskFeed( 3434): Now on page 100005 of playlist 3: /sdcard/KioskVideos/1.mp4
+12-03 19:06:56.193 I/KioskTest( 3789): screenshot 15-attract-0
+12-03 19:06:58.639 I/KioskTest( 3796): screenshot 15-attract-1
+12-03 19:06:59.319 I/KioskFeed( 3434): Video ended (current=true, attract=true, scrolling=false)
+12-03 19:06:59.319 I/KioskFeed( 3434): Attract: advancing to page 100006
+12-03 19:06:59.543 I/KioskFeed( 3434): Now on page 100006 of playlist 3: /sdcard/KioskVideos/2.mp4
+12-03 19:06:59.749 I/KioskFeed( 3434): Now on page 100006 of playlist 3: /sdcard/KioskVideos/2.mp4
+12-03 19:07:00.278 E/ExoPlayerImplInternal( 3434): Playback error
+12-03 19:07:00.278 E/ExoPlayerImplInternal( 3434):   androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-03 19:07:00.278 E/ExoPlayerImplInternal( 3434):       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleIoException(ExoPlayerImplInternal.java:736)
+12-03 19:07:00.278 E/ExoPlayerImplInternal( 3434):       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:706)
+12-03 19:07:00.278 E/ExoPlayerImplInternal( 3434):       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-03 19:07:00.278 E/ExoPlayerImplInternal( 3434):       at android.os.Looper.loop(Looper.java:223)
+12-03 19:07:00.278 E/ExoPlayerImplInternal( 3434):       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-03 19:07:00.278 E/ExoPlayerImplInternal( 3434):   Caused by: androidx.media3.exoplayer.source.UnrecognizedInputFormatException: None of the available extractors (FragmentedMp4Extractor, Mp4Extractor, FlvExtractor, FlacExtractor, WavExtractor, AmrExtractor, PsExtractor, OggExtractor, TsExtractor, MatroskaExtractor, AdtsExtractor, Ac3Extractor, Ac4Extractor, Mp3Extractor, AviExtractor, JpegExtractor, PngExtractor, WebpExtractor, BmpExtractor, HeifExtractor, AvifExtractor) could read the stream.{contentIsMalformed=false, dataType=1}
+12-03 19:07:00.278 E/ExoPlayerImplInternal( 3434):       at androidx.media3.exoplayer.source.BundledExtractorsAdapter.init(BundledExtractorsAdapter.java:108)
+12-03 19:07:00.278 E/ExoPlayerImplInternal( 3434):       at androidx.media3.exoplayer.source.ProgressiveMediaPeriod$ExtractingLoadable.load(ProgressiveMediaPeriod.java:1060)
+12-03 19:07:00.278 E/ExoPlayerImplInternal( 3434):       at androidx.media3.exoplayer.upstream.Loader$LoadTask.run(Loader.java:421)
+12-03 19:07:00.278 E/ExoPlayerImplInternal( 3434):       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-03 19:07:00.278 E/ExoPlayerImplInternal( 3434):       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-03 19:07:00.278 E/ExoPlayerImplInternal( 3434):       at java.lang.Thread.run(Thread.java:923)
+12-03 19:07:00.304 W/KioskPlayers( 3434): Playback problem (ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED) on /sdcard/KioskVideos/2b.mp4, retries so far: 0
+12-03 19:07:00.712 E/ExoPlayerImplInternal( 3434): Playback error
+12-03 19:07:00.712 E/ExoPlayerImplInternal( 3434):   androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-03 19:07:00.712 E/ExoPlayerImplInternal( 3434):       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleIoException(ExoPlayerImplInternal.java:736)
+12-03 19:07:00.712 E/ExoPlayerImplInternal( 3434):       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:706)
+12-03 19:07:00.712 E/ExoPlayerImplInternal( 3434):       at android.os.Handler.dispatchMessage(Handler.java:102)
+12-03 19:07:00.712 E/ExoPlayerImplInternal( 3434):       at android.os.Looper.loop(Looper.java:223)
+12-03 19:07:00.712 E/ExoPlayerImplInternal( 3434):       at android.os.HandlerThread.run(HandlerThread.java:67)
+12-03 19:07:00.712 E/ExoPlayerImplInternal( 3434):   Caused by: androidx.media3.exoplayer.source.UnrecognizedInputFormatException: None of the available extractors (FragmentedMp4Extractor, Mp4Extractor, FlvExtractor, FlacExtractor, WavExtractor, AmrExtractor, PsExtractor, OggExtractor, TsExtractor, MatroskaExtractor, AdtsExtractor, Ac3Extractor, Ac4Extractor, Mp3Extractor, AviExtractor, JpegExtractor, PngExtractor, WebpExtractor, BmpExtractor, HeifExtractor, AvifExtractor) could read the stream.{contentIsMalformed=false, dataType=1}
+12-03 19:07:00.712 E/ExoPlayerImplInternal( 3434):       at androidx.media3.exoplayer.source.BundledExtractorsAdapter.init(BundledExtractorsAdapter.java:108)
+12-03 19:07:00.712 E/ExoPlayerImplInternal( 3434):       at androidx.media3.exoplayer.source.ProgressiveMediaPeriod$ExtractingLoadable.load(ProgressiveMediaPeriod.java:1060)
+12-03 19:07:00.712 E/ExoPlayerImplInternal( 3434):       at androidx.media3.exoplayer.upstream.Loader$LoadTask.run(Loader.java:421)
+12-03 19:07:00.712 E/ExoPlayerImplInternal( 3434):       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-03 19:07:00.712 E/ExoPlayerImplInternal( 3434):       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-03 19:07:00.712 E/ExoPlayerImplInternal( 3434):       at java.lang.Thread.run(Thread.java:923)
+12-03 19:07:00.719 W/KioskPlayers( 3434): Playback problem (ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED) on /sdcard/KioskVideos/2b.mp4, retries so far: 1
+12-03 19:07:00.725 W/Kiosk   ( 3434): Skipping unplayable file (ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED): /sdcard/KioskVideos/2b.mp4
+12-03 19:07:00.806 I/Kiosk   ( 3434): Scan of /sdcard/KioskVideos: 6 file(s), 4 playable, playlist 4
+12-03 19:07:00.842 I/KioskFeed( 3434): Feed removed for playlist 3
+12-03 19:07:00.842 I/KioskFeed( 3434): Feed shown for playlist 4 (4 videos)
+12-03 19:07:00.854 I/KioskFeed( 3434): Now on page 100001 of playlist 4: /sdcard/KioskVideos/2.mp4
+12-03 19:07:01.109 I/KioskTest( 3815): screenshot 15-attract-2
+12-03 19:07:03.586 I/KioskFeed( 3434): Video ended (current=true, attract=true, scrolling=false)
+12-03 19:07:03.586 I/KioskFeed( 3434): Attract: advancing to page 100002
+12-03 19:07:03.617 I/KioskTest( 3824): screenshot 15-attract-3
+12-03 19:07:03.782 I/KioskFeed( 3434): Now on page 100002 of playlist 4: /sdcard/KioskVideos/3.mp4
+12-03 19:07:04.040 I/KioskFeed( 3434): Now on page 100002 of playlist 4: /sdcard/KioskVideos/3.mp4
+12-03 19:07:06.501 I/KioskTest( 3832): screenshot 15-attract-4
+12-03 19:07:07.826 I/KioskFeed( 3434): Video ended (current=true, attract=true, scrolling=false)
+12-03 19:07:07.827 I/KioskFeed( 3434): Attract: advancing to page 100003
+12-03 19:07:08.045 I/KioskFeed( 3434): Now on page 100003 of playlist 4: /sdcard/KioskVideos/4.jpg
+12-03 19:07:08.246 I/KioskFeed( 3434): Now on page 100003 of playlist 4: /sdcard/KioskVideos/4.jpg
+12-03 19:07:08.899 I/KioskTest( 3851): screenshot 15-attract-5
+12-03 19:07:11.073 I/KioskTest( 3857): screenshot 15-attract-6
+12-03 19:07:13.249 I/KioskTest( 3863): screenshot 15-attract-7
+12-03 19:07:15.428 I/KioskTest( 3869): screenshot 15-attract-8
+12-03 19:07:16.322 I/KioskFeed( 3434): Attract: advancing to page 100004
+12-03 19:07:16.548 I/KioskFeed( 3434): Now on page 100004 of playlist 4: /sdcard/KioskVideos/1.mp4
+12-03 19:07:16.819 I/KioskFeed( 3434): Now on page 100004 of playlist 4: /sdcard/KioskVideos/1.mp4
+12-03 19:07:17.620 I/KioskTest( 3886): PASS Attract mode advances by itself after the idle timeout
+12-03 19:07:17.722 D/AndroidRuntime( 3888): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:07:17.742 I/AndroidRuntime( 3888): Using default boot image
+12-03 19:07:17.742 I/AndroidRuntime( 3888): Leaving lock profiling enabled
+12-03 19:07:17.850 D/AndroidRuntime( 3888): Calling main entry com.android.commands.input.Input
+12-03 19:07:17.878 D/AndroidRuntime( 3888): Shutting down VM
+12-03 19:07:17.891 I/KioskFeed( 3434): Attract mode off
+12-03 19:07:18.849 D/AndroidRuntime( 3902): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:07:18.851 I/AndroidRuntime( 3902): Using default boot image
+12-03 19:07:18.851 I/AndroidRuntime( 3902): Leaving lock profiling enabled
+12-03 19:07:18.901 D/AndroidRuntime( 3902): Calling main entry com.android.commands.input.Input
+12-03 19:07:18.906 D/AndroidRuntime( 3902): Shutting down VM
+12-03 19:07:20.364 I/KioskTest( 3918): screenshot 16-touch-stops-attract-0
+12-03 19:07:22.814 I/KioskTest( 3924): screenshot 16-touch-stops-attract-1
+12-03 19:07:25.222 I/KioskTest( 3930): screenshot 16-touch-stops-attract-2
+12-03 19:07:27.608 I/KioskTest( 3938): screenshot 16-touch-stops-attract-3
+12-03 19:07:30.177 I/KioskTest( 3944): screenshot 16-touch-stops-attract-4
+12-03 19:07:32.726 I/KioskTest( 3950): screenshot 16-touch-stops-attract-5
+12-03 19:07:35.097 I/KioskTest( 3956): PASS A touch stops attract mode
+12-03 19:07:35.176 D/AndroidRuntime( 3958): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 19:07:35.200 I/AndroidRuntime( 3958): Using default boot image
+12-03 19:07:35.200 I/AndroidRuntime( 3958): Leaving lock profiling enabled
+12-03 19:07:35.379 D/AndroidRuntime( 3958): Calling main entry com.android.commands.input.Input
+12-03 19:07:35.392 D/AndroidRuntime( 3958): Shutting down VM
+12-03 19:07:44.217 I/KioskTest( 4018): screenshot 17-return-to-foreground
+12-03 19:07:44.618 I/KioskTest( 4026): PASS Feed resumes after going to the background and back

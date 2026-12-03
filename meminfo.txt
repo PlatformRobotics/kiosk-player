@@ -1,0 +1,51 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 300554 Realtime: 300554
+
+** MEMINFO in pid 3434 [com.platformrobotics.kiosk] **
+                   Pss  Private  Private     Swap      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    55637    55568        0        0    58168    86380    81086     1627
+  Dalvik Heap    19772    19636        0        0    24044    13003     6502     6501
+ Dalvik Other     6291     4008        0        0     9156                           
+        Stack     1432     1432        0        0     1444                           
+       Ashmem      260       16        0        0      620                           
+    Other dev       44        0       44        0      256                           
+     .so mmap     4795      268      492        0    46748                           
+    .jar mmap     2024        0       44        0    26884                           
+    .apk mmap      917        0      100        0    23876                           
+    .ttf mmap      102        0        0        0      472                           
+    .dex mmap    20226        4    20208        0    20324                           
+    .oat mmap       67        0        0        0     2032                           
+    .art mmap     7821     7432        0        0    19968                           
+   Other mmap       70       36        0        0     1000                           
+      Unknown      383      368        0        0      828                           
+        TOTAL   119841    88768    20888        0   119841    99383    87588     8128
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    27068                          44012
+         Native Heap:    55568                          58168
+                Code:    21132                         124976
+               Stack:     1432                           1444
+            Graphics:        0                              0
+       Private Other:     4456
+              System:    10185
+             Unknown:                                    7220
+ 
+           TOTAL PSS:   119841            TOTAL RSS:   235820      TOTAL SWAP (KB):        0
+ 
+ Objects
+               Views:       29         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:        4        AssetManagers:        0
+       Local Binders:       34        Proxy Binders:       35
+       Parcel memory:        9         Parcel count:       37
+    Death Recipients:        1      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 

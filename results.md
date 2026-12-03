@@ -1,0 +1,38 @@
+# Smoke test: 34 of 35 checks passed
+
+- PASS APK installs (Performing Streamed Install
+Success)
+- PASS App is running after launch
+- PASS Feed starts on the first video (red) (red)
+- PASS Swipe up shows the next video (green) (green)
+- PASS Corrupt file is skipped (blue) (blue)
+- PASS Photo is shown in the feed (yellow) (yellow)
+- PASS Photo stays up while a guest is interacting (yellow)
+- PASS Wraps from the last item to the first, skipping a corrupt photo (red) (red)
+- PASS Wraps backwards from the first to the last (yellow) (yellow)
+- PASS Swiping back from a photo to a video plays it (blue) (blue)
+- PASS Volume keys do not change the volume ((11, 15) -> (11, 15))
+- PASS Volume setting applied to the media stream (70%) ((11, 15))
+- PASS Back does nothing in the feed
+- PASS Holding the top-right corner opens the PIN pad
+- PASS Wrong PIN is rejected
+- PASS Feed is showing after a wrong PIN (blue)
+- PASS Correct PIN opens settings
+- PASS Settings show the video and photo count (['4 videos, 2 photos found'])
+- PASS Shuffle switch is present and off
+- PASS Shuffle switch turns on
+- PASS Landscape option can be reached
+- FAIL Settings screen survives a rotation to landscape
+- PASS Settings scroll in landscape
+- PASS Feed plays after leaving settings (blue)
+- PASS Feed plays after force-stop and relaunch (blue)
+- PASS Shuffle setting persisted across force-stop
+- PASS Shuffle switch turns off
+- PASS Feed plays after turning shuffle off (blue)
+- PASS Video loops while a guest is interacting (['blue'])
+- PASS Attract mode advances by itself after the idle timeout (['red', 'red', 'green', 'green', 'blue', 'yellow', 'yellow', 'yellow', 'yellow'])
+- PASS A touch stops attract mode (['red'])
+- PASS Feed resumes after going to the background and back (red)
+- PASS No crash in logcat
+- PASS Corrupt video was logged as skipped
+- PASS Corrupt photo was logged as skipped
