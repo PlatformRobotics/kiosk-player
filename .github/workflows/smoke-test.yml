@@ -1,0 +1,61 @@
+name: Emulator smoke test
+
+# Installs the app on an Android 11 emulator (no Google services), plays
+# generated test videos and checks the main behaviours. Screenshots, logcat
+# and results.md are pushed to the "smoke-test-output" branch.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug
+
+      - name: Install ffmpeg and Pillow
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg python3-pil
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run smoke test on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: default
+          profile: pixel_2
+          disable-animations: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 ci/smoke_test.py app/build/outputs/apk/debug/app-debug.apk smoke-out
+
+      - name: Publish results to the smoke-test-output branch
+        if: always()
+        run: |
+          mkdir -p smoke-out
+          cd smoke-out
+          echo "Commit under test: ${GITHUB_SHA}" > commit.txt
+          git init -q -b smoke-test-output
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -q -m "Smoke test output for ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" smoke-test-output
