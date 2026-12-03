@@ -37,13 +37,20 @@ def sh(cmd, timeout=180):
     return adb("shell", cmd, timeout=timeout).stdout.decode(errors="replace")
 
 
+def mark(text):
+    """Writes a marker into the device log so test steps can be lined up with app logs."""
+    adb("shell", "log", "-t", "KioskTest", text)
+
+
 def check(name, ok, detail=""):
+    mark(("PASS " if ok else "FAIL ") + name)
     results.append((name, bool(ok), str(detail)))
     print(("PASS" if ok else "FAIL"), name, detail, flush=True)
 
 
 def shot(name):
     path = os.path.join(OUT, name + ".png")
+    mark("screenshot " + name)
     try:
         data = run(["adb", "exec-out", "screencap", "-p"], timeout=60).stdout
         with open(path, "wb") as f:
@@ -70,10 +77,12 @@ def colour(img):
 
 
 def swipe_up():
+    mark("swipe up")
     sh("input swipe 540 1450 540 450 180")
 
 
 def swipe_down():
+    mark("swipe down")
     sh("input swipe 540 450 540 1450 180")
 
 
@@ -378,7 +387,7 @@ def main():
     log = adb("logcat", "-d", "-v", "time").stdout.decode(errors="replace")
     with open(os.path.join(OUT, "logcat-full.txt"), "w") as f:
         f.write(log)
-    ours = [line for line in log.splitlines() if re.search(r"Kiosk|AndroidRuntime|ExoPlayer|" + re.escape(PKG), line)]
+    ours = [line for line in log.splitlines() if re.search(r"Kiosk|AndroidRuntime|ExoPlayerImplInternal", line)]
     with open(os.path.join(OUT, "logcat-app.txt"), "w") as f:
         f.write("\n".join(ours))
     check("No crash in logcat", "FATAL EXCEPTION" not in log)

@@ -23,9 +23,16 @@ The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 If Gradle cannot find the SDK, create a `local.properties` file in the project
 root with one line, for example `sdk.dir=/home/you/Android/Sdk`.
 
-The project also contains a GitHub Actions workflow
-(`.github/workflows/build.yml`) that builds the APK on every push and attaches
-it to the run as an artifact named `kiosk-player-debug-apk`.
+Two GitHub Actions workflows are included:
+
+- `.github/workflows/build.yml` builds the APK on every push. The newest
+  main-branch build is attached to the repository's "Latest build" release as
+  `kiosk-player.apk`.
+- `.github/workflows/smoke-test.yml` installs the app on an Android 11
+  emulator, plays generated test videos and checks swiping, wrap-around,
+  skipping a corrupt file, the PIN pad, settings, persistence and attract
+  mode (`ci/smoke_test.py`). Screenshots and logs go to the
+  `smoke-test-output` branch.
 
 Every build is signed with the debug key in `keystore/debug.keystore`, so a
 newer build always installs over an older one.
@@ -71,7 +78,8 @@ it on first launch):
 - Best results: 1080x1920 H.264 MP4 with AAC audio
 - Order: by filename, so `1.mp4`, `2.mp4`, `10.mp4` play in that order
 - Sub-folders and files whose names start with a dot are ignored
-- A file the tablet cannot play is skipped
+- A file the tablet cannot play is skipped. It is tried again when the file
+  changes or when staff tap "Rescan now" in settings
 
 With adb: `adb push myvideo.mp4 /sdcard/KioskVideos/`
 

@@ -126,6 +126,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        Log.i(TAG, "Foreground")
         foreground = true
         appliedVolume = -1
         applyVolume(vm.settings.value.volume)
@@ -134,6 +135,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        Log.i(TAG, "Background")
         foreground = false
         disarmCorner()
         players.release()

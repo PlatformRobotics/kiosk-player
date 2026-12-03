@@ -1,5 +1,6 @@
 package com.platformrobotics.kiosk
 
+import android.util.Log
 import android.view.TextureView
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -79,8 +80,14 @@ fun FeedScreen(
     suspend fun advance() {
         val next = pagerState.currentPage + 1
         if (next < playlist.pageCount) {
+            Log.i(TAG, "Attract: advancing to page $next")
             pagerState.animateScrollToPage(next, animationSpec = tween(durationMillis = 450))
         }
+    }
+
+    DisposableEffect(Unit) {
+        Log.i(TAG, "Feed shown")
+        onDispose { Log.i(TAG, "Feed removed") }
     }
 
     // Keep one player on the current page and the other on whichever
@@ -91,6 +98,7 @@ fun FeedScreen(
             .coerceIn(0, playlist.pageCount - 1)
         val curPath = playlist.fileAt(currentPage).path
         val spare = if (sparePage == currentPage) null else Target(idOf(sparePage), playlist.fileAt(sparePage).path)
+        Log.i(TAG, "Now on page $currentPage of playlist ${playlist.generation}: $curPath")
         players.assign(Target(idOf(currentPage), curPath), spare)
         onCurrentVideo(curPath)
     }
@@ -105,9 +113,11 @@ fun FeedScreen(
 
     // Attract mode starts after the idle timeout; any touch restarts the clock.
     LaunchedEffect(touch.lastTouch, touch.touching, settings.idleTimeout, active) {
+        if (attract) Log.i(TAG, "Attract mode off (touching=${touch.touching}, active=$active)")
         attract = false
         if (active && !touch.touching && settings.idleTimeout > 0) {
             delay(settings.idleTimeout * 1000L)
+            Log.i(TAG, "Attract mode on after ${settings.idleTimeout} s idle")
             userPaused = false
             attract = true
         }
@@ -125,7 +135,9 @@ fun FeedScreen(
     val onBadFileNow by rememberUpdatedState(onBadFile)
     DisposableEffect(players, playlist, pagerState) {
         players.onEnded = { id ->
-            if (id == idOf(pagerState.currentPage)) {
+            val isCurrent = id == idOf(pagerState.currentPage)
+            Log.i(TAG, "Video ended (current=$isCurrent, attract=$attractNow, scrolling=${pagerState.isScrollInProgress})")
+            if (isCurrent) {
                 if (attractNow) {
                     if (!pagerState.isScrollInProgress) scope.launch { advance() }
                 } else {
@@ -183,6 +195,8 @@ fun FeedScreen(
         PlayPauseFlash(trigger = flashCount, showPause = flashShowsPause)
     }
 }
+
+private const val TAG = "KioskFeed"
 
 @Composable
 private fun VideoPage(
