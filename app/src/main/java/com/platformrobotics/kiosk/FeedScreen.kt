@@ -1,0 +1,284 @@
+package com.platformrobotics.kiosk
+
+import android.view.TextureView
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.VerticalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.lang.ref.WeakReference
+import kotlin.math.abs
+
+@Composable
+fun FeedScreen(
+    playlist: Playlist,
+    settings: KioskSettings,
+    players: FeedPlayers,
+    /** In the foreground with no PIN pad or settings on top. */
+    active: Boolean,
+    foreground: Boolean,
+    hasAudioFocus: Boolean,
+    playerGain: Float,
+    touch: TouchState,
+    onCurrentVideo: (String) -> Unit,
+    onBadFile: (path: String, reason: String, fallbackPath: String?) -> Unit,
+) {
+    val pagerState = rememberPagerState(initialPage = playlist.startPage) { playlist.pageCount }
+    val scope = rememberCoroutineScope()
+
+    var userPaused by remember { mutableStateOf(false) }
+    var attract by remember { mutableStateOf(false) }
+    var flashCount by remember { mutableIntStateOf(0) }
+    var flashShowsPause by remember { mutableStateOf(true) }
+
+    val currentPage = pagerState.currentPage
+    // True while the page above (the previous video) is partly on screen.
+    val towardPrev by remember { derivedStateOf { pagerState.currentPageOffsetFraction < -0.02f } }
+
+    fun idOf(page: Int): Long = (playlist.generation.toLong() shl 32) or page.toLong()
+
+    suspend fun advance() {
+        val next = pagerState.currentPage + 1
+        if (next < playlist.pageCount) {
+            pagerState.animateScrollToPage(next, animationSpec = tween(durationMillis = 450))
+        }
+    }
+
+    // Keep one player on the current page and the other on whichever
+    // neighbour is (or is about to be) on screen.
+    LaunchedEffect(currentPage, towardPrev, foreground) {
+        if (!foreground) return@LaunchedEffect
+        val sparePage = (if (towardPrev) currentPage - 1 else currentPage + 1)
+            .coerceIn(0, playlist.pageCount - 1)
+        val curPath = playlist.fileAt(currentPage).path
+        val spare = if (sparePage == currentPage) null else Target(idOf(sparePage), playlist.fileAt(sparePage).path)
+        players.assign(Target(idOf(currentPage), curPath), spare)
+        onCurrentVideo(curPath)
+    }
+
+    // A new video always starts playing, and so does the feed after settings close.
+    LaunchedEffect(currentPage, active) { userPaused = false }
+
+    val wantPlay = active && !userPaused && hasAudioFocus
+    LaunchedEffect(wantPlay, attract, playerGain) {
+        players.setPlayState(wantPlay = wantPlay, loop = !attract, volume = playerGain)
+    }
+
+    // Attract mode starts after the idle timeout; any touch restarts the clock.
+    LaunchedEffect(touch.lastTouch, touch.touching, settings.idleTimeout, active) {
+        attract = false
+        if (active && !touch.touching && settings.idleTimeout > 0) {
+            delay(settings.idleTimeout * 1000L)
+            userPaused = false
+            attract = true
+        }
+    }
+
+    // Attract mode: cut long videos short when "Max seconds per video" is set.
+    LaunchedEffect(attract, pagerState.settledPage, settings.maxSeconds, active) {
+        if (attract && active && settings.maxSeconds > 0) {
+            delay(settings.maxSeconds * 1000L)
+            scope.launch { advance() }
+        }
+    }
+
+    val attractNow by rememberUpdatedState(attract)
+    val onBadFileNow by rememberUpdatedState(onBadFile)
+    DisposableEffect(players, playlist) {
+        players.onEnded = { id ->
+            if (id == idOf(pagerState.currentPage)) {
+                if (attractNow) {
+                    if (!pagerState.isScrollInProgress) scope.launch { advance() }
+                } else {
+                    players.restartCurrent()
+                }
+            }
+        }
+        players.onBadFile = { path, reason ->
+            val page = pagerState.currentPage
+            val currentPath = playlist.fileAt(page).path
+            var fallback: String? = null
+            if (currentPath == path) {
+                // Continue with the next playable neighbour.
+                val next = playlist.fileAt(page + 1).path
+                if (next != path) fallback = next
+            }
+            onBadFileNow(path, reason, fallback)
+        }
+        onDispose { }
+    }
+
+    // The pager has a finite (very large) number of pages. If a marathon
+    // session ever drifts far from the middle, jump back to the middle.
+    LaunchedEffect(pagerState.settledPage) {
+        if (abs(pagerState.settledPage - playlist.startPage) > playlist.pageCount / 4) {
+            pagerState.scrollToPage(playlist.startPage)
+        }
+    }
+
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
+        VerticalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxSize(),
+            beyondViewportPageCount = 1,
+            userScrollEnabled = active,
+            key = { it },
+        ) { page ->
+            VideoPage(
+                pageId = idOf(page),
+                path = playlist.fileAt(page).path,
+                players = players,
+                fill = settings.fill,
+                onTap = {
+                    if (active && page == pagerState.currentPage) {
+                        val nowPaused = !userPaused
+                        userPaused = nowPaused
+                        flashShowsPause = nowPaused
+                        flashCount++
+                    }
+                },
+            )
+        }
+        PlayPauseFlash(trigger = flashCount, showPause = flashShowsPause)
+    }
+}
+
+@Composable
+private fun VideoPage(
+    pageId: Long,
+    path: String,
+    players: FeedPlayers,
+    fill: Boolean,
+    onTap: () -> Unit,
+) {
+    val onTapNow by rememberUpdatedState(onTap)
+    val slot = players.slotFor(pageId)
+    val poster = players.posters[path]
+
+    // Sized from the real window bounds, whatever the rotation.
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .clipToBounds()
+            .pointerInput(Unit) { detectTapGestures(onTap = { onTapNow() }) },
+        contentAlignment = Alignment.Center,
+    ) {
+        val boxW = maxWidth
+        val boxH = maxHeight
+        val player = slot?.player
+        if (slot != null && player != null) {
+            val vs = slot.videoSize
+            var w: Dp = boxW
+            var h: Dp = boxH
+            if (vs.width > 0 && vs.height > 0 && boxW > 0.dp && boxH > 0.dp) {
+                val videoAspect = vs.width.toFloat() / vs.height.toFloat()
+                val boxAspect = boxW.value / boxH.value
+                val matchHeight = if (fill) videoAspect > boxAspect else videoAspect < boxAspect
+                if (matchHeight) {
+                    h = boxH
+                    w = boxH * videoAspect
+                } else {
+                    w = boxW
+                    h = boxW / videoAspect
+                }
+            }
+            key(slot.index, player) {
+                AndroidView(
+                    factory = { ctx ->
+                        TextureView(ctx).also { view ->
+                            slot.texture = WeakReference(view)
+                            player.setVideoTextureView(view)
+                        }
+                    },
+                    modifier = Modifier.requiredSize(w, h),
+                    onRelease = { view ->
+                        player.clearVideoTextureView(view)
+                    },
+                )
+            }
+        }
+        // Until the real first frame is on screen, cover the page with the
+        // remembered first frame of this video (if it has been shown before).
+        if (poster != null && (slot == null || !slot.firstFrame)) {
+            Image(
+                bitmap = poster,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = if (fill) ContentScale.Crop else ContentScale.Fit,
+            )
+        }
+    }
+}
+
+/** A pause (or play) symbol that appears on tap and fades out. */
+@Composable
+private fun PlayPauseFlash(trigger: Int, showPause: Boolean) {
+    val alpha = remember { Animatable(0f) }
+    LaunchedEffect(trigger) {
+        if (trigger > 0) {
+            alpha.snapTo(1f)
+            delay(500)
+            alpha.animateTo(0f, tween(durationMillis = 350))
+        }
+    }
+    if (alpha.value > 0f) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.size(160.dp).alpha(alpha.value)) {
+                val s = size.minDimension
+                drawCircle(Color(0x99000000), radius = s / 2f)
+                if (showPause) {
+                    val barW = s * 0.12f
+                    val barH = s * 0.40f
+                    val gap = s * 0.10f
+                    val top = (s - barH) / 2f
+                    drawRect(Color.White, topLeft = Offset(s / 2f - gap / 2f - barW, top), size = Size(barW, barH))
+                    drawRect(Color.White, topLeft = Offset(s / 2f + gap / 2f, top), size = Size(barW, barH))
+                } else {
+                    val path = Path().apply {
+                        moveTo(s * 0.40f, s * 0.30f)
+                        lineTo(s * 0.72f, s * 0.50f)
+                        lineTo(s * 0.40f, s * 0.70f)
+                        close()
+                    }
+                    drawPath(path, Color.White)
+                }
+            }
+        }
+    }
+}
