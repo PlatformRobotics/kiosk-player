@@ -1,5 +1,6 @@
 package com.platformrobotics.kiosk
 
+import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +20,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -28,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 
 class KioskActions(
     val requestStorageAccess: () -> Unit,
@@ -49,6 +53,29 @@ fun KioskApp(
     val library by vm.library.collectAsState()
     val touch by vm.touch.collectAsState()
 
+    // Pause and attract state live here so they survive the feed being
+    // recreated when the playlist is rebuilt.
+    val session = remember { FeedSession() }
+    val feedActive = foreground && screen == Screen.FEED
+
+    // Attract mode starts after the idle timeout; any touch restarts the clock.
+    LaunchedEffect(touch.lastTouch, touch.touching, settings.idleTimeout, feedActive) {
+        if (session.attract) Log.i("KioskFeed", "Attract mode off")
+        session.attract = false
+        if (feedActive && !touch.touching && settings.idleTimeout > 0) {
+            delay(settings.idleTimeout * 1000L)
+            Log.i("KioskFeed", "Attract mode on after ${settings.idleTimeout} s idle")
+            // A video a guest paused and walked away from resumes.
+            session.userPaused = false
+            session.attract = true
+        }
+    }
+
+    // The feed always resumes playing when staff come back from the PIN pad or settings.
+    LaunchedEffect(feedActive) {
+        if (feedActive) session.userPaused = false
+    }
+
     // Back does nothing in the feed; on the PIN pad it returns to the feed.
     // The settings screen installs its own handler on top of this one.
     BackHandler(enabled = true) {
@@ -59,18 +86,22 @@ fun KioskApp(
         BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
             val playlist = library.playlist
             if (playlist != null && playlist.size > 0) {
-                FeedScreen(
-                    playlist = playlist,
-                    settings = settings,
-                    players = players,
-                    active = foreground && screen == Screen.FEED,
-                    foreground = foreground,
-                    hasAudioFocus = hasAudioFocus,
-                    playerGain = playerGain,
-                    touch = touch,
-                    onCurrentVideo = vm::onCurrentVideo,
-                    onBadFile = vm::onBadFile,
-                )
+                // A rebuilt playlist gets a completely fresh feed. Nothing may
+                // follow the key block inside this branch.
+                key(playlist.generation) {
+                    FeedScreen(
+                        playlist = playlist,
+                        settings = settings,
+                        players = players,
+                        session = session,
+                        active = feedActive,
+                        foreground = foreground,
+                        hasAudioFocus = hasAudioFocus,
+                        playerGain = playerGain,
+                        onCurrentVideo = vm::onCurrentVideo,
+                        onBadFile = vm::onBadFile,
+                    )
+                }
             } else if (library.scanned) {
                 LaunchedEffect(Unit) { players.release() }
             }

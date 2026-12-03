@@ -211,11 +211,19 @@ def enter_pin(pin):
 
 
 def volume():
-    out = sh("cmd media_session volume --stream 3 --get 2>&1")
-    m = re.search(r"volume is (\d+) in range \[(\d+)\.\.(\d+)\]", out)
+    """(current index, max index) of the music stream, read from dumpsys audio."""
+    out = sh("dumpsys audio")
+    m = re.search(r"- STREAM_MUSIC:(.*?)(?:\n- STREAM_|\Z)", out, re.S)
     if not m:
-        print("volume query output:", repr(out[-300:]), flush=True)
-    return (int(m.group(1)), int(m.group(3))) if m else None
+        print("no STREAM_MUSIC section in dumpsys audio", flush=True)
+        return None
+    sec = m.group(1)
+    mx = re.search(r"Max:\s*(\d+)", sec)
+    cur = re.search(r"streamVolume:\s*(\d+)", sec) or re.search(r"\(default\):\s*(\d+)", sec) or re.search(r"Current:.*?:\s*(\d+)", sec)
+    if not (mx and cur):
+        print("could not parse STREAM_MUSIC:", repr(sec[:300]), flush=True)
+        return None
+    return int(cur.group(1)), int(mx.group(1))
 
 
 def make_videos():
@@ -323,7 +331,15 @@ def main():
     check("Landscape option can be reached", tap_label("Landscape"))
     time.sleep(3)
     shot("10-settings-landscape")
-    check("Settings screen survives a rotation to landscape", has_text(dump(), "Kiosk settings"))
+    ok = False
+    for _ in range(4):
+        nodes = dump()
+        size = screen(nodes)
+        if has_text(nodes, "Kiosk settings") or has_text(nodes, "Orientation"):
+            ok = size[0] > size[1]
+            break
+        time.sleep(2)
+    check("Settings screen survives a rotation to landscape", ok)
     check("Settings scroll in landscape", tap_label("Portrait"))
     time.sleep(3)
     shot("10b-settings-portrait-again")

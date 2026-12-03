@@ -13,11 +13,13 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -45,101 +47,109 @@ import kotlinx.coroutines.launch
 import java.lang.ref.WeakReference
 import kotlin.math.abs
 
+/** Feed state that must outlive a playlist rebuild (the feed itself is recreated on each one). */
+@Stable
+class FeedSession {
+    /** Nobody has touched the screen for the idle timeout: the feed advances by itself. */
+    var attract by mutableStateOf(false)
+
+    /** A guest tapped to pause. */
+    var userPaused by mutableStateOf(false)
+}
+
+private fun pageId(playlist: Playlist, page: Int): Long =
+    (playlist.generation.toLong() shl 32) or page.toLong()
+
+private suspend fun advance(pagerState: PagerState, playlist: Playlist) {
+    val next = pagerState.currentPage + 1
+    if (next < playlist.pageCount) {
+        Log.i(TAG, "Attract: advancing to page $next")
+        pagerState.animateScrollToPage(next, animationSpec = tween(durationMillis = 450))
+    }
+}
+
+/**
+ * The swipeable feed for one playlist. The caller wraps this in
+ * key(playlist.generation), so a rebuilt playlist gets a completely fresh
+ * feed; [session] carries pause and attract state across.
+ */
 @Composable
 fun FeedScreen(
     playlist: Playlist,
     settings: KioskSettings,
     players: FeedPlayers,
+    session: FeedSession,
     /** In the foreground with no PIN pad or settings on top. */
     active: Boolean,
     foreground: Boolean,
     hasAudioFocus: Boolean,
     playerGain: Float,
-    touch: TouchState,
     onCurrentVideo: (String) -> Unit,
     onBadFile: (path: String, reason: String, fallbackPath: String?) -> Unit,
 ) {
-    // A rebuilt playlist (new generation) gets a fresh pager. Everything else
-    // here, attract mode included, carries on across a rebuild.
-    val pagerState = key(playlist.generation) {
-        rememberPagerState(initialPage = playlist.startPage) { playlist.pageCount }
-    }
+    val pagerState = rememberPagerState(initialPage = playlist.startPage) { playlist.pageCount }
     val scope = rememberCoroutineScope()
 
-    var userPaused by remember { mutableStateOf(false) }
-    var attract by remember { mutableStateOf(false) }
     var flashCount by remember { mutableIntStateOf(0) }
     var flashShowsPause by remember { mutableStateOf(true) }
 
+    val attract = session.attract
     val currentPage = pagerState.currentPage
     // True while the page above (the previous video) is partly on screen.
-    val towardPrev by remember(pagerState) { derivedStateOf { pagerState.currentPageOffsetFraction < -0.02f } }
-
-    fun idOf(page: Int): Long = (playlist.generation.toLong() shl 32) or page.toLong()
-
-    suspend fun advance() {
-        val next = pagerState.currentPage + 1
-        if (next < playlist.pageCount) {
-            Log.i(TAG, "Attract: advancing to page $next")
-            pagerState.animateScrollToPage(next, animationSpec = tween(durationMillis = 450))
-        }
-    }
+    val towardPrev by remember { derivedStateOf { pagerState.currentPageOffsetFraction < -0.02f } }
 
     DisposableEffect(Unit) {
-        Log.i(TAG, "Feed shown")
-        onDispose { Log.i(TAG, "Feed removed") }
+        Log.i(TAG, "Feed shown for playlist ${playlist.generation} (${playlist.size} videos)")
+        onDispose { Log.i(TAG, "Feed removed for playlist ${playlist.generation}") }
     }
 
     // Keep one player on the current page and the other on whichever
     // neighbour is (or is about to be) on screen.
-    LaunchedEffect(playlist.generation, currentPage, towardPrev, foreground) {
+    LaunchedEffect(currentPage, towardPrev, foreground) {
         if (!foreground) return@LaunchedEffect
         val sparePage = (if (towardPrev) currentPage - 1 else currentPage + 1)
             .coerceIn(0, playlist.pageCount - 1)
         val curPath = playlist.fileAt(currentPage).path
-        val spare = if (sparePage == currentPage) null else Target(idOf(sparePage), playlist.fileAt(sparePage).path)
+        val spare = if (sparePage == currentPage) {
+            null
+        } else {
+            Target(pageId(playlist, sparePage), playlist.fileAt(sparePage).path)
+        }
         Log.i(TAG, "Now on page $currentPage of playlist ${playlist.generation}: $curPath")
-        players.assign(Target(idOf(currentPage), curPath), spare)
+        players.assign(Target(pageId(playlist, currentPage), curPath), spare)
         onCurrentVideo(curPath)
     }
 
-    // A new video always starts playing, and so does the feed after settings close.
-    LaunchedEffect(currentPage, active) { userPaused = false }
+    // Swiping to another video always starts it playing.
+    var lastPage by remember { mutableIntStateOf(currentPage) }
+    LaunchedEffect(currentPage) {
+        if (currentPage != lastPage) {
+            lastPage = currentPage
+            session.userPaused = false
+        }
+    }
 
-    val wantPlay = active && !userPaused && hasAudioFocus
+    val wantPlay = active && !session.userPaused && hasAudioFocus
     LaunchedEffect(wantPlay, attract, playerGain) {
         players.setPlayState(wantPlay = wantPlay, loop = !attract, volume = playerGain)
     }
 
-    // Attract mode starts after the idle timeout; any touch restarts the clock.
-    LaunchedEffect(touch.lastTouch, touch.touching, settings.idleTimeout, active) {
-        if (attract) Log.i(TAG, "Attract mode off (touching=${touch.touching}, active=$active)")
-        attract = false
-        if (active && !touch.touching && settings.idleTimeout > 0) {
-            delay(settings.idleTimeout * 1000L)
-            Log.i(TAG, "Attract mode on after ${settings.idleTimeout} s idle")
-            userPaused = false
-            attract = true
-        }
-    }
-
     // Attract mode: cut long videos short when "Max seconds per video" is set.
-    LaunchedEffect(attract, playlist.generation, pagerState.settledPage, settings.maxSeconds, active) {
+    LaunchedEffect(attract, pagerState.settledPage, settings.maxSeconds, active) {
         if (attract && active && settings.maxSeconds > 0) {
             delay(settings.maxSeconds * 1000L)
-            scope.launch { advance() }
+            scope.launch { advance(pagerState, playlist) }
         }
     }
 
-    val attractNow by rememberUpdatedState(attract)
     val onBadFileNow by rememberUpdatedState(onBadFile)
-    DisposableEffect(players, playlist, pagerState) {
+    DisposableEffect(players) {
         players.onEnded = { id ->
-            val isCurrent = id == idOf(pagerState.currentPage)
-            Log.i(TAG, "Video ended (current=$isCurrent, attract=$attractNow, scrolling=${pagerState.isScrollInProgress})")
+            val isCurrent = id == pageId(playlist, pagerState.currentPage)
+            Log.i(TAG, "Video ended (current=$isCurrent, attract=${session.attract}, scrolling=${pagerState.isScrollInProgress})")
             if (isCurrent) {
-                if (attractNow) {
-                    if (!pagerState.isScrollInProgress) scope.launch { advance() }
+                if (session.attract) {
+                    if (!pagerState.isScrollInProgress) scope.launch { advance(pagerState, playlist) }
                 } else {
                     players.restartCurrent()
                 }
@@ -161,36 +171,34 @@ fun FeedScreen(
 
     // The pager has a finite (very large) number of pages. If a marathon
     // session ever drifts far from the middle, jump back to the middle.
-    LaunchedEffect(playlist.generation, pagerState.settledPage) {
+    LaunchedEffect(pagerState.settledPage) {
         if (abs(pagerState.settledPage - playlist.startPage) > playlist.pageCount / 4) {
             pagerState.scrollToPage(playlist.startPage)
         }
     }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
-        key(playlist.generation) {
-            VerticalPager(
-                state = pagerState,
-                modifier = Modifier.fillMaxSize(),
-                beyondViewportPageCount = 1,
-                userScrollEnabled = active,
-                key = { it },
-            ) { page ->
-                VideoPage(
-                    pageId = idOf(page),
-                    path = playlist.fileAt(page).path,
-                    players = players,
-                    fill = settings.fill,
-                    onTap = {
-                        if (active && page == pagerState.currentPage) {
-                            val nowPaused = !userPaused
-                            userPaused = nowPaused
-                            flashShowsPause = nowPaused
-                            flashCount++
-                        }
-                    },
-                )
-            }
+        VerticalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxSize(),
+            beyondViewportPageCount = 1,
+            userScrollEnabled = active,
+            key = { it },
+        ) { page ->
+            VideoPage(
+                pageId = pageId(playlist, page),
+                path = playlist.fileAt(page).path,
+                players = players,
+                fill = settings.fill,
+                onTap = {
+                    if (active && page == pagerState.currentPage) {
+                        val nowPaused = !session.userPaused
+                        session.userPaused = nowPaused
+                        flashShowsPause = nowPaused
+                        flashCount++
+                    }
+                },
+            )
         }
         PlayPauseFlash(trigger = flashCount, showPause = flashShowsPause)
     }
